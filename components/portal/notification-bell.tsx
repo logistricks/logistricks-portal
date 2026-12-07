@@ -198,7 +198,7 @@ export function NotificationBell() {
       >
         <Bell className="h-[18px] w-[18px]" />
         {unread > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-extrabold leading-none" style={{ background: "var(--brand-accent)", color: "var(--brand-navy)", border: "2px solid var(--brand-navy-mid)" }}>
+          <span className="absolute right-0 top-px rounded-[3px] px-1 text-[11px] font-semibold tabular-nums" style={{ background: "var(--alert-bright)", color: "#fff", lineHeight: "15px" }}>
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -206,7 +206,7 @@ export function NotificationBell() {
 
       {/* Tray */}
       {open && (
-        <div className="absolute right-0 top-[52px] z-50 w-[22rem] overflow-hidden rounded-[20px] border border-[#DCE3EE] bg-white shadow-[0_30px_60px_-24px_rgba(15,30,54,0.55)] dark:border-[#1E3A5F] dark:bg-[#0D1B2A] sm:w-[26rem]">
+        <div className="absolute right-0 top-[44px] z-50 w-[22rem] overflow-hidden rounded-[8px] border border-[#DCE3EE] bg-white shadow-[0_30px_60px_-24px_rgba(15,30,54,0.55)] dark:border-[#1E3A5F] dark:bg-[#0D1B2A] sm:w-[26rem]">
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4" style={{ background: "linear-gradient(135deg, var(--brand-navy), var(--brand-navy-mid))" }}>
             <span className="text-[17px] font-extrabold text-white" style={{ fontFamily: "var(--font-display), var(--font-sans), sans-serif" }}>Notifications</span>

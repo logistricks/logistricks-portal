@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Activity, CheckCircle2, AlertTriangle, Loader2, XCircle, MinusCircle, RefreshCw, X, ChevronDown, ChevronRight } from "lucide-react"
+import { Inbox, CheckCircle2, AlertTriangle, Loader2, XCircle, MinusCircle, RefreshCw, X, ChevronDown, ChevronRight } from "lucide-react"
 import Link from "next/link"
 
 type Log = {
@@ -70,12 +70,12 @@ export function IntakeLogButton() {
   return (
     <>
       <button onClick={() => setOpen(true)} title="Email intake log — what happened to each email you added"
-        className="relative inline-flex h-[34px] items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition hover:bg-white/15"
-        style={{ color: "#fff", border: "1px solid rgba(255,255,255,0.28)", background: "rgba(255,255,255,0.08)" }}>
-        {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: "#2563eb" }} /> : <Activity className="h-3.5 w-3.5" />}
+        className="relative inline-flex h-10 items-center justify-center gap-2 rounded-[6px] px-4 text-[14.5px] font-medium transition-colors hover:bg-[var(--hover-bg)]"
+        style={{ color: "var(--text-primary)", border: "1px solid var(--input-border)", background: "transparent" }}>
+        {running ? <Loader2 className="h-4 w-4 animate-spin" style={{ color: "#2563eb" }} /> : <Inbox className="h-4 w-4" />}
         Intake log
         {failed > 0 && !running && (
-          <span className="ml-0.5 rounded-full px-1.5 text-[10px] font-bold text-white" style={{ background: "#dc2626" }}>{failed}</span>
+          <span className="ml-0.5 rounded-[3px] px-1.5 text-[12px] font-semibold tabular-nums text-white" style={{ background: "var(--alert-bright)" }}>{failed}</span>
         )}
       </button>
 

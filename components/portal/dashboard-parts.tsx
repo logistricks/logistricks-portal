@@ -130,16 +130,35 @@ function Delta({ cur, prev, lowerIsBetter }: { cur: number | null; prev: number 
   if (Math.abs(ch) < 0.5) return <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>no change</span>
   const up = ch > 0, good = lowerIsBetter ? !up : up
   return (
-    <span className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold"
-      style={good ? { background: "rgba(22,163,74,.1)", color: "#16a34a" } : { background: "rgba(220,38,38,.1)", color: "#dc2626" }}>
+    <span className="inline-flex items-center gap-0.5 rounded-[3px] px-1.5 py-0.5 text-[12px] font-semibold"
+      style={good ? { background: "rgba(22,128,60,.10)", color: "#15803d" } : { background: "var(--alert-tint)", color: "var(--alert)" }}>
       {up ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{Math.abs(Math.round(ch))}%
     </span>
   )
 }
 
-export function KpiTile({ label, kpi, format, spark, color = "var(--brand-accent)", lowerIsBetter, hint, loading, href, newTab }:
-  { href?: string; newTab?: boolean; label: string; kpi?: Kpi; format?: (n: number) => string; spark?: number[]; color?: string; lowerIsBetter?: boolean; hint?: string; loading?: boolean }) {
+export function KpiTile({ label, kpi, format, spark, color = "var(--brand-accent)", lowerIsBetter, hint, loading, href, newTab, step }:
+  { href?: string; newTab?: boolean; label: string; kpi?: Kpi; format?: (n: number) => string; spark?: number[]; color?: string; lowerIsBetter?: boolean; hint?: string; loading?: boolean; step?: number }) {
   const f = format ?? ((n: number) => Math.round(n).toLocaleString("en-US"))
+  if (step) {
+    // one stop on the quotation route: numbered marker, small caps label, big figure. No card.
+    const stop = (<>
+      <span className="font-display relative flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-extrabold"
+        style={step === 1 ? { background: "var(--brand-accent)", color: "var(--brand-navy)" } : { background: "var(--page-bg)", border: "2px solid var(--brand-accent)", color: "var(--text-primary)", fontStretch: "100%" }}>{step}</span>
+      <div className="lt-caps mt-5 text-[14.5px]" style={{ color: "var(--text-secondary)" }}>{label}</div>
+      <div className="mt-1.5 min-h-[64px]">
+        {loading || !kpi ? <Skeleton h={56} w={110} /> : (
+          <p className="font-display m-0 text-[44px] font-extrabold leading-none tabular-nums sm:text-[64px]" style={{ color: "var(--text-primary)", fontStretch: "125%" }}>
+            <CountUp value={kpi.value} format={f} />
+          </p>
+        )}
+      </div>
+      <div className="mt-2.5 min-h-[20px]">{!loading && kpi && <Delta cur={kpi.value} prev={kpi.prev} lowerIsBetter={lowerIsBetter} />}</div>
+    </>)
+    return href
+      ? <Link href={href} {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="relative block transition-opacity hover:opacity-80" title={hint}>{stop}</Link>
+      : <div className="relative" title={hint}>{stop}</div>
+  }
   const cls = "ds-card kpi-card flex flex-col items-center p-6 text-center"
   const body = (<>
       <p className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--text-muted)" }}>{label}</p>

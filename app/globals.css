@@ -4,8 +4,8 @@
 
 @theme inline {
   /* ── Brand fonts wired into Tailwind utilities ── */
-  --font-family-sans: var(--font-sans), 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-family-display: var(--font-display), 'Bricolage Grotesque', var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-family-sans: var(--font-sans), 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-family-display: var(--font-display), 'Archivo', var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-family-mono: var(--font-mono), 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -92,28 +92,34 @@
   --brand-accent-ring: rgb(var(--brand-accent-rgb) / 0.18);
 
   /* ── Alias / surface tokens for pages that use them ── */
-  --surface:     #ffffff;
-  --surface-2:   #f6f8fa;
-  --surface-3:   #edf0f4;
-  --surface-4:   #e2e6ec;
+  --surface:     #fbfaf7;
+  --surface-2:   #f4f2ec;
+  --surface-3:   #ece9e1;
+  --surface-4:   #e2ded3;
   --accent:      var(--brand-accent);
-  --modal-bg:    #ffffff;
+  --modal-bg:    #fbfaf7;
   --toggle-off:  #cbd5e1;
 
 
   /* ── Page / card design tokens (light mode) ── */
-  --page-bg:           #f2f5fa;
-  --card-bg:           #ffffff;
-  --card-border:       #dce3ee;
-  --card-shadow:       0 1px 2px rgba(15,30,54,0.04), 0 8px 24px -10px rgba(15,30,54,0.10);
+  --page-bg:           #f2f0eb;
+  --card-bg:           #fbfaf7;
+  --card-border:       #d3cec2;
+  --card-shadow:       none;
   --text-primary:      #0f1e36;
-  --text-secondary:    #56667e;
-  --text-muted:        #66788f;
-  --divider:           #e6ebf3;
-  --table-header-bg:   #f7f8fa;
-  --input-bg:          #ffffff;
-  --input-border:      #d0d7e2;
-  --hover-bg:          #f7f8fa;
+  --text-secondary:    #566075;
+  --text-muted:        #6a7388;
+  --divider:           #e3dfd5;
+  --table-header-bg:   #efece4;
+  --input-bg:          #fbfaf7;
+  --input-border:      #b9b3a5;
+  --hover-bg:          #f2efe7;
+  --seg-on-bg:         var(--brand-navy);
+  --seg-on-fg:         #ffffff;
+  --alert:             #b3262b;
+  --alert-bright:      #d23b40;
+  --alert-tint:        #f4e7e4;
+  --ink-shell:         color-mix(in srgb, var(--brand-navy) 90%, #000);
 }
 
 .dark {
@@ -152,6 +158,12 @@
 
   /* ── Page / card design tokens (dark mode) ── */
   --page-bg:           #0c1424;
+  --seg-on-bg: var(--brand-accent);
+  --seg-on-fg: var(--brand-navy);
+  --alert: #f87171;
+  --alert-bright: #d23b40;
+  --alert-tint: rgba(210,59,64,.14);
+  --ink-shell: color-mix(in srgb, var(--brand-navy) 90%, #000);
   --card-bg:           #111e33;
   --card-border:       #1e3a5f;
   --card-shadow:       0 1px 4px rgba(0,0,0,0.25);
@@ -242,10 +254,11 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-sans), 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans), 'Public Sans', ui-sans-serif, system-ui, sans-serif;
   }
+  h1, h2 { font-stretch: 112%; }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display), 'Bricolage Grotesque', var(--font-sans), 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-display), 'Archivo', var(--font-sans), 'Public Sans', ui-sans-serif, system-ui, sans-serif;
     font-weight: 700;
     letter-spacing: -0.015em;
   }
@@ -264,7 +277,7 @@
 .ds-card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 18px;
+  border-radius: 6px;
   box-shadow: var(--card-shadow);
 }
 
@@ -431,7 +444,7 @@ button, [role="button"], a[href], summary, select {
     border-color: var(--brand-accent);
   }
   .ds-table tbody tr { transition: background .12s, box-shadow .16s ease; }
-  .ds-table tbody tr:hover { box-shadow: inset 3px 0 0 var(--brand-accent); }
+  .ds-table tbody tr:hover { background: var(--hover-bg); }
 
   /* Plain text links: accent underline that draws in from the left */
   a[href]:not([class*="bg-"]):not([class*="rounded"]):not([class*="flex"]):not([class*="grid"]):not([class*="block"]):not([class*="ds-"]) {
@@ -514,12 +527,12 @@ button:focus-visible, a[href]:focus-visible, [role="button"]:focus-visible, summ
 /* ── Requests list: zebra rows, hover, sticky header ── */
 .rq-table tbody tr.rq-row { background: var(--card-bg); border-top: 1px solid var(--divider); transition: background .12s, box-shadow .16s ease; cursor: pointer; }
 .rq-table tbody tr.rq-row:nth-child(even) { background: color-mix(in srgb, var(--text-primary) 5%, var(--card-bg)); }
-.rq-table tbody tr.rq-row:hover { background: color-mix(in srgb, var(--brand-accent) 10%, var(--card-bg)); box-shadow: inset 3px 0 0 var(--brand-accent); }
+.rq-table tbody tr.rq-row:hover { background: var(--hover-bg); }
 .rq-table tbody tr.rq-row.rq-aog { box-shadow: inset 3px 0 0 #ef4444; }
 .rq-table tbody tr.rq-row.rq-aog:hover { box-shadow: inset 4px 0 0 #ef4444; }
 .rq-table thead th { position: sticky; top: 0; z-index: 1; background: var(--table-header-bg); }
 .rq-chip-btn { transition: background .15s, color .15s, border-color .15s, box-shadow .15s; }
-.rq-chip-btn[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--brand-accent-ring, rgb(var(--brand-accent-rgb) / .18)); }
+.rq-chip-btn[aria-pressed="true"] { box-shadow: none; }
 .rq-preview { animation: lt-ring-in 1.8s ease-out 2; }
 .rq-preview-ghost { transition: background .15s, color .15s; }
 .rq-preview-ghost:hover { background: var(--brand-accent) !important; color: var(--brand-navy) !important; }
@@ -537,7 +550,9 @@ select:focus {
 input, textarea, select { transition: border-color .15s ease, box-shadow .15s ease; }
 
 /* Big display numbers and titles use the display face */
-.font-display { font-family: var(--font-display), 'Bricolage Grotesque', var(--font-sans), sans-serif; }
+.font-display { font-family: var(--font-display), 'Archivo', var(--font-sans), sans-serif; font-stretch: 112%; }
+/* small caps-style labels: the condensed cut of the display face */
+.lt-caps { font-family: var(--font-display), 'Archivo', sans-serif; font-stretch: 75%; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
 
 /* Table header: quieter, more room */
 .ds-table thead th { letter-spacing: .08em; }
@@ -551,13 +566,13 @@ input, textarea, select { transition: border-color .15s ease, box-shadow .15s ea
 /* KPI tiles: lift and glow on hover, like the trial page cards */
 @media (hover: hover) {
   .kpi-card { transition: translate .18s cubic-bezier(.2,.8,.3,1), box-shadow .2s ease, border-color .2s ease; }
-  .kpi-card:hover { translate: 0 -3px; border-color: var(--brand-accent); box-shadow: 0 16px 32px -16px rgb(var(--brand-accent-rgb) / .45); }
+  .kpi-card:hover { border-color: var(--text-primary); }
 }
 
 /* Top-bar icon buttons (dark mode, bell) */
-.nib { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
-  border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff; }
-.nib:hover { border-color: var(--brand-accent); background: rgba(255,255,255,.12); }
+.nib { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px;
+  border: 0; background: transparent; color: #c9d6e8; }
+.nib:hover { background: rgba(255,255,255,.10); color: #fff; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Trial-page skin — applies to every existing page, so the whole portal
@@ -570,9 +585,9 @@ a[style*="background: var(--brand-accent)"],
 button.bg-\[var\(--brand-accent\)\]:not([role="switch"]),
 a.bg-\[var\(--brand-accent\)\] {
   color: var(--brand-navy) !important;
-  font-weight: 700;
-  border-radius: 12px;
-  box-shadow: 0 10px 22px -12px rgb(var(--brand-accent-rgb) / .9);
+  font-weight: 600;
+  border-radius: 6px;
+  box-shadow: none;
 }
 button[style*="background: var(--brand-accent)"]:not([role="switch"]):hover,
 a[style*="background: var(--brand-accent)"]:hover,
@@ -584,8 +599,8 @@ button.bg-\[var\(--brand-accent\)\] svg { color: inherit; }
 
 /* Pop-ups: bigger radius, deeper shadow, hairline border */
 [class*="fixed"][class*="inset-0"] > :not([class*="inset-0"]):not([class*="fixed"]) {
-  border-radius: 22px;
-  box-shadow: 0 40px 80px -30px rgba(15,30,54,.55), 0 0 0 1px var(--card-border);
+  border-radius: 8px;
+  box-shadow: 0 30px 60px -30px rgba(15,30,54,.55), 0 0 0 1px var(--card-border);
 }
 [class*="fixed"][class*="inset-0"] { backdrop-filter: blur(3px); }
 
@@ -593,10 +608,10 @@ button.bg-\[var\(--brand-accent\)\] svg { color: inherit; }
 table thead th { font-family: var(--font-mono), ui-monospace, monospace; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; }
 
 /* Cards that use Tailwind rounded-xl + border get the same soft shadow as .ds-card */
-.rounded-xl.border:not(button):not(input):not(a) { box-shadow: var(--card-shadow); }
+.rounded-xl.border:not(button):not(input):not(a) { box-shadow: none; }
 
 /* Filter pills / status chips already pill-shaped keep a clear active state */
-[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--brand-accent-ring, rgb(var(--brand-accent-rgb) / .18)); }
+[aria-pressed="true"] { box-shadow: none; }
 
 /* Page entrance */
 /* fade only: a transform/translate left on the page would trap position:fixed pop-ups inside it */
@@ -607,16 +622,17 @@ table thead th { font-family: var(--font-mono), ui-monospace, monospace; font-si
 /* ── Page band: navy header used on every page (trial-page hero look) ── */
 .page-band {
   position: relative; overflow: hidden; margin-bottom: 1.5rem;
-  border-radius: 22px; padding: 1.6rem 2.2rem;
-  background: radial-gradient(900px 320px at 92% -30%, rgb(var(--brand-accent-rgb) / 0.30), transparent 60%), linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 100%);
-  box-shadow: 0 24px 48px -28px rgba(15,30,54,0.55);
+  border-radius: 6px; padding: 1.6rem 2.2rem;
+  background-color: var(--brand-navy);
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0px, rgba(255,255,255,.035) 3px, rgba(0,0,0,.14) 3px, rgba(0,0,0,.14) 6px);
+  box-shadow: none;
 }
 .page-band h1, .page-band h2 { color: #fff !important; font-family: var(--font-display), system-ui, sans-serif; font-size: 36px !important; line-height: 1.1; }
 .page-band p { color: rgba(255,255,255,0.72) !important; }
 /* secondary buttons/links: white outline on navy */
 .page-band button, .page-band a {
   color: #fff !important; background: rgba(255,255,255,0.08) !important; border: 1px solid rgba(255,255,255,0.28) !important;
-  border-radius: 12px !important; font-weight: 600; transition: background .15s;
+  border-radius: 6px !important; font-weight: 600; transition: background .15s;
 }
 .page-band button:hover, .page-band a:hover { background: rgba(255,255,255,0.16) !important; }
 /* primary buttons: orange with navy text (declared later so it wins at equal specificity) */
@@ -642,28 +658,19 @@ table td .cell-left { margin-inline: auto; }
 .rq-table thead th { font-size: 11.5px; letter-spacing: .12em; }
 
 /* ── Card headers: centred, display font ── */
-.ds-card-header { justify-content: center; flex-wrap: wrap; gap: 12px 20px; padding: 20px 24px; text-align: center; }
+.ds-card-header { justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 18px 22px; text-align: left; }
 .ds-table thead th { font-size: 11.5px; padding: 14px 16px; }
 .ds-table tbody td { padding: 16px; font-size: 14px; }
 .kpi-card { transition: transform .18s ease, box-shadow .18s ease; }
-.kpi-card:hover { box-shadow: 0 18px 36px -18px rgb(var(--brand-accent-rgb) / .35); }
 
-/* ── Frosted cards (like the "This period" box), light and dark ── */
+/* ── Cards: flat paper panels with a hairline rule, light and dark ── */
 .ds-card {
-  border-radius: 22px;
-  background:
-    radial-gradient(520px 180px at 100% 0%, rgb(var(--brand-accent-rgb) / 0.07), transparent 70%),
-    linear-gradient(160deg, var(--card-bg) 0%, color-mix(in srgb, var(--card-bg) 94%, var(--brand-navy)) 100%);
-  border: 1px solid color-mix(in srgb, var(--card-border) 80%, var(--brand-navy));
-  box-shadow: 0 1px 2px rgba(15,30,54,0.05), 0 18px 40px -26px rgba(15,30,54,0.28);
+  border-radius: 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: none;
 }
-.dark .ds-card {
-  background:
-    radial-gradient(520px 180px at 100% 0%, rgb(var(--brand-accent-rgb) / 0.10), transparent 70%),
-    linear-gradient(150deg, color-mix(in srgb, var(--brand-navy-mid) 62%, var(--card-bg)) 0%, var(--card-bg) 100%);
-  border-color: rgba(255,255,255,0.12);
-  box-shadow: 0 22px 44px -26px rgba(0,0,0,0.65);
-}
+.dark .ds-card { background: var(--card-bg); border-color: var(--card-border); box-shadow: none; }
 @keyframes hero-bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(5px) } }
 
 /* A panel that sits inside the navy header band: same colours, translucent */
@@ -672,7 +679,7 @@ table td .cell-left { margin-inline: auto; }
   --card-bg: rgba(255,255,255,0.07); --card-border: rgba(255,255,255,0.20); --table-header-bg: rgba(255,255,255,0.07);
   --divider: rgba(255,255,255,0.14); --input-bg: rgba(255,255,255,0.08); --page-bg: rgba(255,255,255,0.05);
 }
-.on-navy .ds-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); box-shadow: none; backdrop-filter: blur(6px); border-radius: 18px; }
+.on-navy .ds-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); box-shadow: none; backdrop-filter: blur(6px); border-radius: 6px; }
 .on-navy input[type="text"], .on-navy input[type="number"], .on-navy textarea, .on-navy select { color: #fff; }
 
 /* ── Dropdowns and inputs: roomy, rounded, custom arrow ── */
@@ -692,26 +699,25 @@ select.ds-input, input.ds-input, textarea.ds-input { font-family: var(--font-san
 .rq-table tbody tr.rq-row.rq-aog:hover { box-shadow: inset 4px 0 0 #ef4444; }
 
 /* ── Date range: navy segmented control with an orange active pill ── */
-.range-seg { display:inline-flex; gap:4px; padding:5px; border-radius:999px;
-  background: linear-gradient(135deg, var(--brand-navy), var(--brand-navy-mid));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 18px -10px rgba(15,30,54,.55); }
-.range-seg-btn { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:9px 18px; border:0; cursor:pointer;
-  font: 700 13.5px var(--font-display), var(--font-sans), system-ui, sans-serif; letter-spacing:.01em;
-  color: rgba(255,255,255,.72); background: transparent; transition: background .15s, color .15s; white-space:nowrap; }
+.range-seg { display:inline-flex; border:1px solid #3a5073; border-radius:6px; overflow:hidden; background: transparent; }
+.range-seg-btn { display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 20px; border:0; border-left:1px solid #3a5073; border-radius:0; cursor:pointer;
+  font: 500 14px var(--font-sans), system-ui, sans-serif;
+  color:#b4c3d8; background: transparent; transition: background .15s, color .15s; white-space:nowrap; }
+.range-seg-btn:first-child { border-left:0; }
 @media (max-width: 480px) {
-  .range-seg { max-width: 100%; gap: 2px; padding: 4px; }
-  .range-seg-btn { padding: 8px 11px; font-size: 12.5px; gap: 4px; }
+  .range-seg { max-width: 100%; }
+  .range-seg-btn { padding: 0 11px; font-size: 12.5px; gap: 4px; }
 }
-.range-seg-btn:hover { background: rgba(255,255,255,.12); color:#fff; }
-.range-seg-btn.is-on { background: var(--brand-accent); color: var(--brand-navy); box-shadow: 0 6px 14px -6px rgb(var(--brand-accent-rgb) / .7); }
-.range-seg-btn.is-on:hover { filter: brightness(.94); }
-.range-dates { display:inline-flex; align-items:center; gap:8px; padding:5px 6px; border-radius:999px;
-  background: var(--card-bg); border:1.5px solid var(--card-border); color: var(--text-muted); }
-.range-dates input { height:34px; border-radius:999px; border:0; background: var(--page-bg); color: var(--text-primary);
+.range-seg-btn:hover { background: rgba(255,255,255,.10); color:#fff; }
+.range-seg-btn.is-on { background:#ffffff; color:#0d1b30; font-weight:600; }
+.range-seg-btn.is-on:hover { background:#ffffff; }
+.range-dates { display:inline-flex; align-items:center; gap:8px; padding:4px 6px; border-radius:6px;
+  background: var(--card-bg); border:1px solid var(--card-border); color: var(--text-muted); }
+.range-dates input { height:34px; border-radius:4px; border:0; background: var(--page-bg); color: var(--text-primary);
   padding:0 14px; font: 600 13px var(--font-sans), system-ui, sans-serif; outline:none; }
 .range-dates input:focus { box-shadow: 0 0 0 2px rgb(var(--brand-accent-rgb) / .5); }
-.page-band .range-dates, .big-dash-head .range-dates { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.1); color: rgba(255,255,255,.7); }
-.big-dash-head .range-dates input { background: rgba(255,255,255,.14); color:#fff; color-scheme: dark; }
+.band-full .range-dates, .page-band .range-dates, .big-dash-head .range-dates { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.1); color: rgba(255,255,255,.7); }
+.band-full .range-dates input, .big-dash-head .range-dates input { background: rgba(255,255,255,.14); color:#fff; color-scheme: dark; }
 .big-dash-icon { display:inline-flex; height:40px; width:40px; align-items:center; justify-content:center; border-radius:999px; cursor:pointer;
   color:#fff; background: rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); transition: background .15s; }
 .big-dash-icon:hover { background: rgba(255,255,255,.22); }
@@ -788,3 +794,12 @@ select.lt-select {
 }
 select.lt-select:hover { border-color: var(--brand-accent); }
 select.lt-select:focus { outline: none; border-color: var(--brand-accent); box-shadow: 0 0 0 4px var(--brand-accent-ring); }
+
+/* ── Edge-to-edge page band (PageBand): breaks out of the page width, keeps its content aligned with the page ── */
+.band-full.band-full, .portal-page > .band-full.band-full {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  margin-top: -1.5rem;
+}
+/* the band's own top bar is dark in both themes; dark mode keeps the same band */
+.band-full.band-full + .band-full.band-full { margin-top: 0; }

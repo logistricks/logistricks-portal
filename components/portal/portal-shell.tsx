@@ -66,9 +66,9 @@ export function PortalShell({ children }: { children: ReactNode }) {
         <UndoBridge />
         <TaskReturnPill />
         <TaskReminders />
-        <div className={`min-h-screen ${theme === "dark" ? "bg-[#0C1424]" : "bg-[#f2f5fa]"} ${theme}`} style={{ visibility: ready ? "visible" : "hidden" }}>
+        <div className={`min-h-screen overflow-x-clip ${theme === "dark" ? "bg-[#0C1424]" : "bg-[#f2f0eb]"} ${theme}`} style={{ visibility: ready ? "visible" : "hidden" }}>
           <PortalTopbar />
-          <main className="mx-auto w-full max-w-[1440px] px-4 pb-10 pt-6 md:px-8">{children}</main>
+          <main className="mx-auto w-full max-w-[1304px] px-4 pb-10 pt-6 md:px-8">{children}</main>
         </div>
       </ToastProvider>
     </PortalThemeContext.Provider>

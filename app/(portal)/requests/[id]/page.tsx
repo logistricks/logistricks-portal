@@ -9,6 +9,7 @@ import { RequestTimeline } from "@/components/portal/request-timeline"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
+import { RIBS } from "@/components/portal/page-hero"
 import {
   ArrowLeft,
   ArrowRight,
@@ -485,125 +486,122 @@ export default function RequestDetailPage() {
 
   const fwdHeld = activeQuotes.length > 0 && activeQuotes.every((q) => approvalHold.some((h) => h.needed && Number(h.carrier_quote_id) === Number(q.id)))
   return (
-    <div className="portal-page flex flex-col" style={{ minHeight: "100vh" }}>
+    <div className="portal-page flex flex-col" style={{ minHeight: "calc(100vh - 68px)" }}>
 
-      {/* ── Back bar + header ────────────────────────────────────────────── */}
-      <div className="relative mx-4 mt-4 w-[calc(100%-2rem)] overflow-hidden sm:mx-6 sm:w-[calc(100%-3rem)] rounded-[22px] pb-0" style={{ background: "radial-gradient(900px 320px at 92% -30%, rgb(var(--brand-accent-rgb) / 0.30), transparent 60%), linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 100%)", boxShadow: "0 24px 48px -28px rgba(15,30,54,0.55)" }}>
-        {/* back: arrow only, top left */}
-        <Link href="/requests" aria-label="Back to requests" title="Back to requests"
-          className="absolute left-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-white transition-all hover:brightness-90"
-          style={{ background: "var(--brand-accent)", boxShadow: "0 6px 14px -6px rgb(var(--brand-accent-rgb) / 0.7)" }}>
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-
-        <div className="grid grid-cols-1 items-center gap-x-6 gap-y-4 px-6 pb-5 pt-14 lg:grid-cols-[1fr_auto_1fr] lg:pt-6">
-          {/* left: route */}
-          <div className="flex flex-col items-center gap-1.5 lg:items-start lg:pl-14">
-            <div className="flex flex-col items-center gap-1 lg:items-start">
-              <div className="flex flex-row flex-wrap justify-center gap-x-8 gap-y-2 lg:flex-col lg:justify-start lg:gap-2.5">
+      {/* ── Request band: route readout | reference and sender | facts ledger ── */}
+      <section className="band-full" style={{ backgroundColor: "var(--brand-navy)", backgroundImage: RIBS, borderTop: "1px solid #213656" }}>
+        <div className="grid grid-cols-1 items-center gap-x-11 gap-y-7 py-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.05fr)] lg:py-[38px]">
+          {/* route readout */}
+          <div className="flex items-start gap-5">
+            <Link href="/requests" aria-label="Back to requests" title="Back to requests"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] text-[#eef3fa] transition-colors hover:bg-white/10" style={{ border: "1px solid #3a5073" }}>
+              <ArrowLeft className="h-[19px] w-[19px]" />
+            </Link>
+            <div className="flex gap-4 self-stretch">
+              <div className="flex flex-col items-center py-1.5" aria-hidden>
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: "var(--brand-accent)" }} />
+                <span className="min-h-[24px] flex-1" style={{ borderLeft: "2px solid var(--brand-accent)" }} />
+                <span className="min-h-[24px] flex-1" style={{ borderLeft: "2px dashed var(--brand-accent)" }} />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: "var(--brand-accent)" }} />
+              </div>
+              <div className="flex min-w-0 flex-col gap-5">
                 <div>
-                  <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/45">{seaOnly ? "Origin · POL" : "Origin"}</p>
-                  <p className="font-display text-[20px] font-extrabold leading-tight text-white">{request.originFlag} {fieldValues.originCity ?? request.originCity}</p>
+                  <div className="lt-caps text-[13px]" style={{ color: "#9fb2cc" }}>{seaOnly ? "Origin · POL" : "Origin"}</div>
+                  <div className="font-display mt-1.5 flex items-center gap-2.5 text-[22px] font-bold leading-[1.1] text-white"><span aria-hidden>{request.originFlag}</span><span className="min-w-0 break-words">{fieldValues.originCity ?? request.originCity}</span></div>
                 </div>
                 <div>
-                  <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/45">{(request.legs ?? []).some((l) => (l as Record<string, unknown>).alt === true) ? (seaOnly ? "Destinations · POD" : "Destinations") : seaOnly ? "Destination · POD" : "Destination"}</p>
-                  <p className="font-display text-[20px] font-extrabold leading-tight text-white">{request.destinationFlag} {fieldValues.destinationCity ?? request.destinationCity}</p>
+                  <div className="lt-caps text-[13px]" style={{ color: "#9fb2cc" }}>{(request.legs ?? []).some((l) => (l as Record<string, unknown>).alt === true) ? (seaOnly ? "Destinations · POD" : "Destinations") : seaOnly ? "Destination · POD" : "Destination"}</div>
+                  <div className="font-display mt-1.5 flex items-center gap-2.5 text-[22px] font-bold leading-[1.1] text-white"><span aria-hidden>{request.destinationFlag}</span><span className="min-w-0 break-words">{fieldValues.destinationCity ?? request.destinationCity}</span></div>
                   {(request.legs ?? []).filter((l) => (l as Record<string, unknown>).alt === true && l.destination_city).map((l, i) => (
-                    <p key={i} className="font-display text-[20px] font-extrabold leading-tight text-white"><span className="mr-1 text-[11px] font-bold uppercase tracking-wide text-white/45">or</span>{String(l.destination_city)}</p>
+                    <div key={i} className="font-display mt-1.5 text-[22px] font-bold leading-[1.1] text-white"><span className="lt-caps mr-2 text-[13px]" style={{ color: "#9fb2cc" }}>or</span>{String(l.destination_city)}</div>
                   ))}
+                  {exwMissing && (
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-[3px] px-2 py-0.5 text-[13px] font-semibold" style={{ background: "var(--alert-bright)", color: "#fff" }}>
+                      <AlertTriangle className="h-3.5 w-3.5" /> {EXW_ALERT}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
-            {exwMissing && (
-              <span className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: "rgba(239,68,68,0.9)", color: "#fff" }}>
-                <AlertTriangle className="h-3 w-3" /> {EXW_ALERT}
-              </span>
-            )}
           </div>
 
-          {/* centre: reference above the name */}
-          <div className="flex flex-col items-center gap-1 text-center">
-            <span className="font-mono text-[12px] font-medium tracking-wide" style={{ color: "rgba(255,255,255,0.55)" }}>{request.requestRef ?? (request.id ? `LT-${request.id}` : "")}</span>
+          {/* reference above the sender */}
+          <div className="min-w-0">
+            <div className="lt-caps text-[15px]" style={{ color: "#9fb2cc", letterSpacing: ".08em" }}>{request.requestRef ?? (request.id ? `LT-${request.id}` : "")}</div>
             {(() => {
               const contacts = [request.senderEmail, request.senderPhone].filter((c): c is string => !!c)
               const same = contacts.includes(request.senderName)
               return (
                 <>
-                  <div className="flex items-center justify-center gap-1">
-                    <h1 className="font-display max-w-[34ch] truncate text-[26px] font-extrabold leading-tight text-white">{request.senderName}</h1>
+                  <div className="mt-1.5 flex items-center gap-2.5">
+                    <h1 className="m-0 min-w-0 truncate text-[30px] font-extrabold leading-[1.05] tracking-[-0.01em] text-white sm:text-[34px]" title={request.senderName}>{request.senderName}</h1>
                     {same && <CopyInline value={request.senderName} plain />}
                   </div>
                   {contacts.filter((c) => c !== request.senderName).length > 0 && (
-                    <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-1 gap-y-0.5">
                       {contacts.filter((c) => c !== request.senderName).map((c) => <CopyInline key={c} value={c} />)}
                     </div>
                   )}
                 </>
               )
             })()}
-            <div className="mt-0.5 flex flex-wrap items-center justify-center gap-1.5">
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
               {aog && <AogBadge />}
               {dgr && <DgrBadge />}
               <StatusBadge status={request.status} quoteCount={request.activeQuoteCount} />
+              {request.receivedRelative && <span className="ml-1.5 text-[14.5px] tabular-nums" style={{ color: "#b4c3d8" }} title={request.receivedExact}>Received {request.receivedRelative}</span>}
             </div>
-            {request.receivedRelative && <span className="text-[12px] tabular-nums text-white/55" title={request.receivedExact}>Received {request.receivedRelative}</span>}
           </div>
 
-          {/* right: details table, one calm colour */}
-          <div className="flex justify-center lg:justify-end">
-            <dl className="grid w-full max-w-[420px] grid-cols-3 overflow-hidden rounded-xl text-center" style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.14)" }}>
-              {([
-                ["Mode", request.modes.join(" · ") || "—"],
-                ["Urgency", request.urgency],
-                ["Confidence", request.confidence],
-                ["Source", request.source],
-                ["Intake", request.intakeSource === "manual" ? "Manual" : "Automatic"],
-                ["File", request.intakeFilename || "—"],
-              ] as [string, string][]).map(([k, v], i) => (
-                <div key={k} className="min-w-0 px-2 py-2 sm:px-3 sm:py-2.5" style={{ borderLeft: i % 3 ? "1px solid rgba(255,255,255,0.1)" : "none", borderTop: i >= 3 ? "1px solid rgba(255,255,255,0.1)" : "none" }}>
-                  <dt className="font-semibold uppercase tracking-wider text-white/50" style={{ fontSize: 9.5 }}>{k}</dt>
-                  <dd className="mt-0.5 truncate text-[12.5px] font-semibold text-white" title={v}>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          {/* facts ledger */}
+          <dl className="m-0 grid w-full grid-cols-3 rounded-[4px]" style={{ border: "1px solid #3a5073" }}>
+            {([
+              ["Mode", request.modes.join(" · ") || "—"],
+              ["Urgency", request.urgency],
+              ["Confidence", request.confidence],
+              ["Source", request.source],
+              ["Intake", request.intakeSource === "manual" ? "Manual" : "Automatic"],
+              ["File", request.intakeFilename || "—"],
+            ] as [string, string][]).map(([k, v], i) => (
+              <div key={k} className="min-w-0 px-3.5 py-3" style={{ borderRight: i % 3 !== 2 ? "1px solid #2c4166" : "none", borderBottom: i < 3 ? "1px solid #2c4166" : "none" }}>
+                <dt className="lt-caps text-[12.5px]" style={{ color: "#9fb2cc" }}>{k}</dt>
+                <dd className="m-0 mt-1.5 truncate text-[16px] font-semibold text-white" title={v}>{v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
+      </section>
 
-        {/* outcome & booking: slides out from the bottom of the bar */}
+      {/* Outcome & Booking: a lighter strip under the band, opens downwards */}
+      <div className="band-full" style={{ background: "var(--brand-navy-mid)", borderTop: "1px solid #213656", marginTop: 0 }}>
         <button type="button" onClick={() => setOutcomeOpen((o) => !o)} aria-expanded={outcomeOpen}
-          className="flex w-full items-center justify-center gap-2 py-2.5 text-[12.5px] font-bold text-white/80 transition-colors hover:bg-white/5"
-          style={{ borderTop: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.04)" }}>
-          <Trophy className="h-3.5 w-3.5" style={{ color: "var(--brand-accent)" }} /> Outcome &amp; Booking
-          <ChevronDown className="h-4 w-4 transition-transform duration-300" style={{ transform: outcomeOpen ? "rotate(180deg)" : "none" }} />
+          className="flex h-[50px] items-center gap-2.5 text-[15px] font-semibold text-[#eef3fa]">
+          <Trophy className="h-[18px] w-[18px]" /> Outcome &amp; Booking
+          <ChevronDown className="h-[17px] w-[17px] transition-transform duration-300" style={{ transform: outcomeOpen ? "rotate(180deg)" : "none" }} />
         </button>
         <div className="grid transition-[grid-template-rows] duration-300 ease-out" style={{ gridTemplateRows: outcomeOpen ? "1fr" : "0fr" }}>
           <div className="overflow-hidden">
-            <div className="on-navy px-4 pb-4 pt-3 sm:px-5">
+            <div className="on-navy pb-4 pt-1">
               <RequestOutcomePanel requestId={request.id} refreshSignal={rfqRefreshSignal} status={request.status} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* tabs: attached, outside the band */}
-      <div className="mt-4 flex justify-center">
-        <div className="inline-flex rounded-2xl p-1.5" style={{ background: "var(--card-bg)", border: "1.5px solid var(--card-border)", boxShadow: "var(--card-shadow)" }}>
-          {(["details", "quotes"] as const).map((t) => (
-            <button key={t} onClick={() => setActiveTab(t)}
-              className="rounded-xl px-7 py-3 text-[15px] font-bold transition"
-              style={{
-                color: activeTab === t ? "var(--brand-navy)" : "var(--text-secondary)",
-                background: activeTab === t ? "var(--brand-accent)" : "transparent",
-                boxShadow: activeTab === t ? "0 8px 18px -10px rgb(var(--brand-accent-rgb) / 0.9)" : "none",
-              }}>
-              {t === "details" ? "Shipment Details" : "Carrier Quotes"}
-            </button>
-          ))}
-        </div>
+      {/* tabs: underlined, under the band */}
+      <div role="tablist" aria-label="Request sections" className="mt-7 flex w-full gap-1.5" style={{ borderBottom: "1px solid var(--card-border)" }}>
+        {(["details", "quotes"] as const).map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={activeTab === t} onClick={() => setActiveTab(t)}
+            className="relative h-[50px] px-[22px] text-[16px]"
+            style={{ color: activeTab === t ? "var(--text-primary)" : "var(--text-secondary)", fontWeight: activeTab === t ? 600 : 500 }}>
+            {t === "details" ? "Shipment Details" : "Carrier Quotes"}
+            {activeTab === t && <span aria-hidden className="absolute -bottom-px left-[22px] right-[22px] h-[3px]" style={{ background: "var(--text-primary)" }} />}
+          </button>
+        ))}
       </div>
 
       {/* ── Body ─────────────────────────────────────────────────────────── */}
-      <div className={`flex-1 px-6 pb-6 ${activeTab === "quotes" ? "pt-3" : "pt-6"}`} style={{ background: "var(--page-bg)" }}>
+      <div className={`w-full flex-1 pb-8 ${activeTab === "quotes" ? "pt-3" : "pt-8"}`}>
         {activeTab === "quotes" ? (
           <div>
             <div className="mb-3 -mt-2">
@@ -816,24 +814,23 @@ export default function RequestDetailPage() {
             <div className="space-y-4 lg:col-span-2">
 
               {/* Special flags */}
-              <div className="ds-card p-6">
-                <h4 className="mb-4 font-display text-[20px] font-extrabold" style={{ color: "var(--text-primary)" }}>Special Flags</h4>
-                <div className="space-y-2">
+              <section aria-label="Special Flags" className="pt-5" style={{ borderTop: "2px solid var(--text-primary)" }}>
+                <h4 className="mb-5 mt-0 text-[26px] font-bold leading-[1.1]" style={{ color: "var(--text-primary)" }}>Special Flags</h4>
+                <div className="rounded-[4px]" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}>
                   {[
-                    { key: "aog" as const, label: "AOG — Aircraft on Ground", color: "#ef4444", state: aog },
-                    { key: "dgr" as const, label: "DGR — Dangerous Goods", color: "#f59e0b", state: dgr },
-                  ].map(({ key, label, color, state }) => (
-                    <button key={key} onClick={() => toggleFlag(key)} role="switch" aria-checked={state}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-left transition-colors"
-                      style={{ border: `1.5px solid ${state ? color + "60" : "var(--card-border)"}`, background: state ? color + "0f" : "transparent" }}>
-                      <span className="text-[14px] font-semibold" style={{ color: state ? color : "var(--text-primary)" }}>{label}</span>
-                      <span className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors" style={{ background: state ? color : "var(--card-border)" }}>
-                        <span className="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform" style={{ transform: state ? "translateX(24px)" : "translateX(4px)" }} />
-                      </span>
-                    </button>
+                    { key: "aog" as const, label: "AOG — Aircraft on Ground", state: aog },
+                    { key: "dgr" as const, label: "DGR — Dangerous Goods", state: dgr },
+                  ].map(({ key, label, state }, i) => (
+                    <div key={key} className="flex min-h-[64px] items-center justify-between gap-4 px-5" style={{ borderTop: i ? "1px solid var(--divider)" : "none", background: state ? "var(--alert-tint)" : "transparent" }}>
+                      <span className="text-[16px]" style={{ color: state ? "var(--alert)" : "var(--text-primary)", fontWeight: state ? 700 : 500 }}>{label}</span>
+                      <button type="button" onClick={() => toggleFlag(key)} role="switch" aria-checked={state} aria-label={`${label.split(" ")[0]}, ${state ? "on" : "off"}`}
+                        className="relative h-7 w-12 shrink-0 rounded-[4px]" style={state ? { background: "var(--seg-on-bg)", border: "2px solid var(--seg-on-bg)" } : { border: "2px solid #8a93a3" }}>
+                        <span className="absolute top-[3px] h-[18px] w-[18px] rounded-[2px] transition-all" style={state ? { right: 3, background: "var(--seg-on-fg)" } : { left: 3, background: "#8a93a3" }} />
+                      </button>
+                    </div>
                   ))}
                 </div>
-              </div>
+              </section>
 
               {/* Timeline */}
               <div className="ds-card p-6">
@@ -887,47 +884,53 @@ export default function RequestDetailPage() {
         )}
       </div>
 
-      {/* ── Floating action buttons: centred, always visible, no bar behind them ── */}
-      <div className="pointer-events-none sticky bottom-0 z-30 flex shrink-0 flex-wrap items-center justify-center gap-3 px-4 pb-4 pt-10 sm:px-6" style={{ background: "linear-gradient(to top, var(--page-bg) 45%, transparent)" }}>
-        {activeTab === "quotes" ? (
-          <button
-            onClick={() => setFwdOpen(true)}
-            disabled={activeQuotes.length === 0 || request.status === "Closed" || fwdHeld}
-            title={activeQuotes.length === 0 ? "Needs at least one active quote" : fwdHeld ? "The quotation needs approval first. Send it for approval from the quotation above." : "Send a quotation to the original sender"}
-            className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full px-4 text-xs font-bold text-white transition-all enabled:.5 enabled: disabled:cursor-not-allowed disabled:opacity-45"
-            style={{ background: "var(--brand-accent)", boxShadow: activeQuotes.length ? "0 0 0 1px rgb(var(--brand-accent-rgb) / 0.35), 0 6px 16px -4px rgb(var(--brand-accent-rgb) / 0.6), 0 0 22px rgb(var(--brand-accent-rgb) / 0.35)" : "none" }}>
-            <Send className="h-3.5 w-3.5" /> Forward to {request.senderName}
-          </button>
-        ) : (
-          <>
-        <button onClick={() => setRfqOpen(true)}
-          className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full px-4 text-xs font-bold text-white transition-all"
-          style={{ background: "var(--brand-accent)", boxShadow: "0 0 0 1px rgb(var(--brand-accent-rgb) / 0.35), 0 6px 16px -4px rgb(var(--brand-accent-rgb) / 0.6), 0 0 22px rgb(var(--brand-accent-rgb) / 0.35)" }}>
-          <Mail className="h-3.5 w-3.5" /> Send to Carrier
-        </button>
-        <button
-          onClick={() => {
-            if (request.source === "WhatsApp") {
-              window.open(`https://wa.me/${request.senderPhone}`, "_blank")
-            } else {
-              setTemplateId("")
-              setMessageBody(request.suggestedReply ?? "")
-              setSendMethod("Reply")
-              setActiveTab("details")
-            }
-          }}
-          className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition-all"
-          style={{ border: "1px solid var(--card-border)", color: "var(--text-primary)", background: "var(--card-bg)", boxShadow: "0 6px 16px -6px rgba(0,0,0,0.35), 0 0 18px rgb(var(--brand-accent-rgb) / 0.12)" }}>
-          <Reply className="h-3.5 w-3.5" />
-          <span className="max-w-[46vw] truncate sm:max-w-none">Reply to {request.senderName}</span>
-          {missingCount > 0 && (
-            <span className="ml-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold text-white" style={{ background: "#ef4444" }}>
-              {missingCount}
-            </span>
-          )}
-        </button>
-          </>
-        )}
+      {/* ── Docked actions: stay at the bottom of the screen while the page scrolls ── */}
+      <div className="band-full sticky bottom-0 z-30 shrink-0" style={{ background: "var(--card-bg)", borderTop: "2px solid var(--text-primary)", marginTop: 0 }}>
+        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div className="flex min-w-0 items-center gap-3.5 text-[15px]" style={{ color: "var(--text-secondary)" }}>
+            <span className="font-display text-[17px] font-extrabold" style={{ color: "var(--text-primary)" }}>{request.requestRef ?? (request.id ? `LT-${request.id}` : "")}</span>
+            <span className="truncate">{fieldValues.originCity ?? request.originCity} to {fieldValues.destinationCity ?? request.destinationCity}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {activeTab === "quotes" ? (
+              <button
+                onClick={() => setFwdOpen(true)}
+                disabled={activeQuotes.length === 0 || request.status === "Closed" || fwdHeld}
+                title={activeQuotes.length === 0 ? "Needs at least one active quote" : fwdHeld ? "The quotation needs approval first. Send it for approval from the quotation above." : "Send a quotation to the original sender"}
+                className="inline-flex h-[42px] items-center gap-2 rounded-[6px] px-5 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45"
+                style={{ background: "var(--brand-accent)", color: "var(--brand-navy)" }}>
+                <Send className="h-[18px] w-[18px]" /> Forward to {request.senderName}
+              </button>
+            ) : (
+              <>
+                <button
+                  onClick={() => {
+                    if (request.source === "WhatsApp") {
+                      window.open(`https://wa.me/${request.senderPhone}`, "_blank")
+                    } else {
+                      setTemplateId("")
+                      setMessageBody(request.suggestedReply ?? "")
+                      setSendMethod("Reply")
+                      setActiveTab("details")
+                    }
+                  }}
+                  className="inline-flex h-[42px] items-center gap-2 rounded-[6px] px-[18px] text-[15px] font-semibold transition-colors hover:bg-[var(--hover-bg)]"
+                  style={{ border: "1px solid var(--text-primary)", color: "var(--text-primary)" }}>
+                  <Reply className="h-[18px] w-[18px]" />
+                  <span className="max-w-[46vw] truncate sm:max-w-none">Reply to {request.senderName}</span>
+                  {missingCount > 0 && (
+                    <span className="rounded-[3px] px-1.5 text-[12.5px] font-semibold tabular-nums text-white" style={{ background: "var(--alert-bright)" }}>{missingCount}</span>
+                  )}
+                </button>
+                <button onClick={() => setRfqOpen(true)}
+                  className="inline-flex h-[42px] items-center gap-2 rounded-[6px] px-5 text-[15px] font-semibold transition-colors hover:brightness-95"
+                  style={{ background: "var(--brand-accent)", color: "var(--brand-navy)" }}>
+                  <Mail className="h-[18px] w-[18px]" /> Send to Carrier
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       </div>
 
       {fwdOpen && (

@@ -4,8 +4,6 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
 import {
-  ArrowUpRight,
-  ArrowDownRight,
   Download,
   Maximize2,
   MoreHorizontal,
@@ -20,8 +18,7 @@ import { useToast } from "@/components/ui/toast"
 import { BigDashboard, KpiTile, MainCharts, RangeFilter, SalesResults, useDashboard } from "@/components/portal/dashboard-parts"
 import { makeRange, money, hours, type DashRange } from "@/lib/dashboard-range"
 import { PipelineHealth } from "@/components/portal/pipeline-health"
-import { CHART_COLORS } from "@/components/portal/charts"
-import { HeroChip, PageHero } from "@/components/portal/page-hero"
+import { BandLink, PageBand, PageStrip } from "@/components/portal/page-band"
 
 interface ActivityItem {
   id: number
@@ -121,49 +118,62 @@ export default function DashboardPage() {
   const filteredRecent = useMemo(() => filteredRecentAll.slice(0, 8), [filteredRecentAll])
 
   return (
-    <div className="portal-page p-6 space-y-5">
-      {/* Greeting */}
-      <PageHero
-        eyebrow={<>{range.label}<RefreshCw className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`} /></>}
-        title={<>{greeting}{userName ? <>, <span style={{ color: "var(--brand-accent)" }}>{userName}</span></> : null}</>}
-        chips={dash ? (
-          <>
-            <Link href="/requests?attention=1" className="hero-chip-link"><HeroChip>{Math.round(dash.kpis.needsAttention.value ?? 0)} need attention</HeroChip></Link>
-            <Link href="/requests" className="hero-chip-link"><HeroChip>{Math.round(dash.kpis.active.value ?? 0)} open right now</HeroChip></Link>
-          </>
-        ) : null}
+    <div className="portal-page pb-4">
+      {/* Greeting band: two live readouts, like a departures board */}
+      <PageBand
+        title={<>{greeting}{userName ? `, ${userName}` : ""}</>}
+        extra={
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <span>{range.label}</span>
+            <BandLink onClick={reload} title="Refresh the numbers">
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />Refresh
+            </BandLink>
+          </span>
+        }
+        stats={dash ? [
+          { n: Math.round(dash.kpis.needsAttention.value ?? 0), label: "NEED ATTENTION", href: "/requests?attention=1" },
+          { n: Math.round(dash.kpis.active.value ?? 0), label: "OPEN NOW", href: "/requests" },
+        ] : undefined}
       />
 
-      {/* Range and actions */}
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
+      {/* Controls: a lighter strip of the same deck */}
+      <PageStrip>
         <RangeFilter range={range} onChange={setRange} compact />
-        <div className="flex items-center gap-3">
-        <button type="button" onClick={() => setBig(true)}
-          className="flex h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-bold transition"
-          style={{ background: "var(--brand-accent)", color: "var(--brand-navy)", boxShadow: "0 12px 24px -12px rgb(var(--brand-accent-rgb) / .7)" }}>
-          <Maximize2 className="h-3.5 w-3.5" />
-          Full dashboard
-        </button>
-        <button type="button" onClick={exportCsv}
-          className="flex h-11 items-center gap-2 rounded-xl border-[1.5px] px-5 text-[14px] font-bold transition"
-          style={{ borderColor: "var(--text-secondary)", color: "var(--text-primary)", background: "var(--card-bg)" }}>
-          <Download className="h-3.5 w-3.5" />
-          Export
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button type="button" onClick={exportCsv}
+            className="flex h-[38px] items-center gap-2 rounded-[6px] px-4 text-[14px] font-medium transition-colors hover:bg-white/10"
+            style={{ border: "1px solid #3a5073", color: "#eef3fa" }}>
+            <Download className="h-4 w-4" />
+            Export
+          </button>
+          <button type="button" onClick={() => setBig(true)}
+            className="flex h-[38px] items-center gap-2 rounded-[6px] px-[18px] text-[14px] font-semibold transition"
+            style={{ background: "var(--brand-accent)", color: "var(--brand-navy)" }}>
+            <Maximize2 className="h-4 w-4" />
+            Full dashboard
+          </button>
         </div>
-      </div>
+      </PageStrip>
 
-      {/* KPI row */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiTile loading={dashLoading && !dash} label="Requests received" kpi={dash?.kpis.requests} spark={col("requests")} href="/requests?stage=all" />
-        <KpiTile loading={dashLoading && !dash} label="Carrier quotes" kpi={dash?.kpis.carrierQuotes} spark={col("quotes")} color={CHART_COLORS[1]} href="/requests?stage=Quoted" />
-        <KpiTile loading={dashLoading && !dash} label="Quoted value" kpi={dash?.kpis.quotedValue} format={money} spark={col("value")} color={CHART_COLORS[3]} hint="Sum of final prices on quotations sent" href="/reports" />
-        <KpiTile loading={dashLoading && !dash} label="Median time to quote" kpi={dash?.kpis.hoursToQuote} format={hours} lowerIsBetter color={CHART_COLORS[2]} hint="Request received → first quotation prepared" href="/reports" />
-      </div>
+      {/* The quotation journey: four numbered stops on one route, solid then dashed */}
+      <section aria-label={range.label} className="pb-14 pt-12">
+        <div className="relative">
+          <span aria-hidden className="absolute hidden lg:block" style={{ top: 13, left: 14, width: "calc(50% - 14px)", borderTop: "2px solid var(--brand-accent)" }} />
+          <span aria-hidden className="absolute hidden lg:block" style={{ top: 13, left: "50%", right: 6, borderTop: "2px dashed var(--brand-accent)" }} />
+          <span aria-hidden className="absolute hidden rounded-full lg:block" style={{ top: 8, right: 0, width: 12, height: 12, background: "var(--brand-accent)" }} />
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+            <KpiTile step={1} loading={dashLoading && !dash} label="Requests received" kpi={dash?.kpis.requests} href="/requests?stage=all" />
+            <KpiTile step={2} loading={dashLoading && !dash} label="Carrier quotes" kpi={dash?.kpis.carrierQuotes} href="/requests?stage=Quoted" />
+            <KpiTile step={3} loading={dashLoading && !dash} label="Quoted value" kpi={dash?.kpis.quotedValue} format={money} hint="Sum of final prices on quotations sent" href="/reports" />
+            <KpiTile step={4} loading={dashLoading && !dash} label="Median time to quote" kpi={dash?.kpis.hoursToQuote} format={hours} lowerIsBetter hint="Request received → first quotation prepared" href="/reports" />
+          </div>
+        </div>
+      </section>
 
       {/* How well requests are being handled */}
       <PipelineHealth range={range} />
 
+      <div className="mt-14 space-y-5">
       {/* The 3 main charts */}
       <MainCharts data={dash} loading={dashLoading} />
 
@@ -181,17 +191,17 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2">
               {/* Filter tabs */}
               <div
-                className="flex flex-wrap gap-1 rounded-full p-1"
+                className="flex flex-wrap gap-1 rounded-[6px] p-1"
                 style={{ background: "var(--page-bg)" }}
               >
                 {STATUS_FILTER_TABS.map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className="rounded-full px-4 py-1.5 text-[13px] font-bold border-none cursor-pointer transition-all"
+                    className="rounded-[4px] px-4 py-1.5 text-[13px] font-semibold border-none cursor-pointer transition-all"
                     style={
                       activeTab === tab
-                        ? { background: "var(--card-bg)", color: "var(--text-primary)", boxShadow: "0 1px 3px rgba(15,30,54,0.08)" }
+                        ? { background: "var(--card-bg)", color: "var(--text-primary)", boxShadow: "inset 0 0 0 1px var(--card-border)" }
                         : { background: "transparent", color: "var(--text-secondary)" }
                     }
                   >
@@ -369,6 +379,7 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+      </div>
       </div>
       {big && (
         <BigDashboard range={range} onRange={setRange} data={dash} loading={dashLoading} refreshing={refreshing} onReload={reload} onClose={() => setBig(false)} />

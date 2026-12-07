@@ -3,6 +3,9 @@
 import { Check, ChevronDown } from "lucide-react"
 import type { ReactNode } from "react"
 
+/** Container-wall corrugation: the one texture on every navy band. */
+export const RIBS = "repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0px, rgba(255,255,255,.035) 3px, rgba(0,0,0,.14) 3px, rgba(0,0,0,.14) 6px)"
+
 /**
  * Navy header band with an orange glow — the same look as the trial page's hero.
  * Colours come from the brand variables, so each client's theme still applies.
@@ -29,10 +32,9 @@ export function PageHero({ eyebrow, title, chips, aside, floatAside, actions, le
   if (left || right) {
     return (
       <section
-        className="relative mb-5 overflow-hidden rounded-[22px] px-6 py-4 sm:px-8"
+        className="relative mb-5 overflow-hidden rounded-[6px] px-6 py-4 sm:px-8"
         style={{
-          background: "radial-gradient(900px 320px at 92% -30%, rgb(var(--brand-accent-rgb) / 0.30), transparent 60%), linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 100%)",
-          boxShadow: "0 24px 48px -28px rgba(15,30,54,0.55)",
+          backgroundColor: "var(--brand-navy)", backgroundImage: RIBS,
         }}
       >
         <div className="relative grid items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
@@ -61,10 +63,9 @@ export function PageHero({ eyebrow, title, chips, aside, floatAside, actions, le
   }
   return (
     <section
-      className="relative mb-5 overflow-hidden rounded-[22px] px-6 py-5 sm:px-9 sm:py-6"
+      className="relative mb-5 overflow-hidden rounded-[6px] px-6 py-5 sm:px-9 sm:py-6"
       style={{
-        background: "radial-gradient(900px 320px at 92% -30%, rgb(var(--brand-accent-rgb) / 0.30), transparent 60%), linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 100%)",
-        boxShadow: "0 24px 48px -28px rgba(15,30,54,0.55)",
+        backgroundColor: "var(--brand-navy)", backgroundImage: RIBS,
       }}
     >
       <div className="relative flex flex-wrap items-center justify-center gap-6 text-center">
@@ -86,7 +87,7 @@ export function PageHero({ eyebrow, title, chips, aside, floatAside, actions, le
 
 export function HeroChip({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-white"
+    <span className="inline-flex items-center justify-center gap-1.5 rounded-[4px] px-3 py-1.5 text-[13px] font-semibold text-white"
       style={{ background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.16)" }}>
       {children}
     </span>
@@ -95,9 +96,9 @@ export function HeroChip({ children }: { children: ReactNode }) {
 
 /** Buttons that sit on the navy band. */
 export function HeroButton({ children, onClick, href, primary }: { children: ReactNode; onClick?: () => void; href?: string; primary?: boolean }) {
-  const cls = "inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-[14px] font-bold transition-transform"
+  const cls = "inline-flex items-center gap-2 rounded-[6px] px-5 py-2.5 text-[14px] font-semibold transition-colors"
   const style = primary
-    ? { background: "var(--brand-accent)", color: "var(--brand-navy)", boxShadow: "0 10px 22px -10px rgb(var(--brand-accent-rgb) / 0.9)" }
+    ? { background: "var(--brand-accent)", color: "var(--brand-navy)" }
     : { background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.32)" }
   if (href) return <a href={href} className={cls} style={style}>{children}</a>
   return <button type="button" onClick={onClick} className={cls} style={style}>{children}</button>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { Activity, ListChecks, Loader2, TrendingDown, TrendingUp } from "lucide-react"
+import { ListChecks, Loader2, TrendingDown, TrendingUp } from "lucide-react"
 import type { DashRange } from "@/lib/dashboard-range"
 
 type Part = { key: string; label: string; hint: string; weight: number; ok: number; total: number; pct: number | null }
@@ -13,25 +13,9 @@ type Health = {
   rightNow: { open: number; overdue: number }
 }
 
-const GOOD = "#16a34a", OK = "#d97706", BAD = "#dc2626"
+const GOOD = "#15803d", OK = "#b45309", BAD = "#b3262b"
 const tone = (v: number | null, target: number) => (v === null ? "var(--text-muted)" : v >= target ? GOOD : v >= target - 20 ? OK : BAD)
 const fmt = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
-
-function Ring({ value, target }: { value: number | null; target: number }) {
-  const R = 74, C = 2 * Math.PI * R
-  const pct = value ?? 0
-  const ang = (target / 100) * 2 * Math.PI - Math.PI / 2
-  return (
-    <svg viewBox="0 0 180 180" className="h-[190px] w-[190px]" role="img" aria-label={value === null ? "No score yet" : `Pipeline Health ${value} out of 100`}>
-      <circle cx="90" cy="90" r={R} fill="none" stroke="var(--card-border)" strokeWidth="13" />
-      <circle cx="90" cy="90" r={R} fill="none" stroke={tone(value, target)} strokeWidth="13" strokeLinecap="round"
-        strokeDasharray={`${(pct / 100) * C} ${C}`} transform="rotate(-90 90 90)" style={{ transition: "stroke-dasharray .6s ease" }} />
-      <line x1={90 + (R - 11) * Math.cos(ang)} y1={90 + (R - 11) * Math.sin(ang)} x2={90 + (R + 11) * Math.cos(ang)} y2={90 + (R + 11) * Math.sin(ang)} stroke="var(--text-primary)" strokeWidth="2.5" strokeLinecap="round" />
-      <text x="90" y="92" textAnchor="middle" fontSize="46" fontWeight="800" fill="var(--text-primary)" style={{ fontFamily: "var(--font-display), sans-serif" }}>{value ?? "–"}</text>
-      <text x="90" y="116" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--text-muted)">out of 100</text>
-    </svg>
-  )
-}
 
 function Trend({ points, target }: { points: Health["trend"]; target: number }) {
   const W = 560, Hh = 150, padX = 14, padY = 14
@@ -85,80 +69,79 @@ export function PipelineHealth({ range }: { range: DashRange }) {
   }, [range.from, range.to])
 
   const delta = data && data.score !== null && data.prevScore !== null ? data.score - data.prevScore : null
-  const card = "ds-card mx-auto w-full p-6 md:p-7"
   const empty = !!data && data.score === null && data.parts.every((p) => p.pct === null)
+  const hatch = "repeating-linear-gradient(135deg, var(--card-border) 0, var(--card-border) 2px, transparent 2px, transparent 8px)"
 
   return (
-    <div className={card}>
-      <div className="flex flex-col items-center text-center">
-        <div className="flex items-center gap-2">
-          <Activity className="h-5 w-5" style={{ color: "var(--brand-accent)" }} />
-          <h2 className="font-display text-[22px] font-extrabold" style={{ color: "var(--text-primary)" }}>Pipeline Health</h2>
+    <section aria-label="Pipeline Health" className="flex flex-wrap gap-x-16 gap-y-8 pt-9" style={{ borderTop: "2px solid var(--text-primary)" }}>
+      {/* title in a left rail */}
+      <div className="min-w-0 lg:basis-[280px] lg:shrink-0">
+        <h2 className="m-0 flex items-center gap-2.5 text-[30px] font-bold leading-[1.1]" style={{ color: "var(--text-primary)" }}>
+          Pipeline Health
           {busy && data && <Loader2 className="h-4 w-4 animate-spin" style={{ color: "var(--text-muted)" }} />}
-        </div>
-        <p className="mt-1 max-w-[560px] text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+        </h2>
+        <p className="mt-3.5 text-[15px] leading-[1.55]" style={{ color: "var(--text-secondary)" }}>
           How many steps were done within the time limits in Task Setup · {range.label}
         </p>
+        {data && !empty && (
+          <div className="mt-6">
+            <div className="flex items-end gap-2">
+              <span className="font-display text-[64px] font-extrabold leading-none tabular-nums" style={{ color: tone(data.score, data.target), fontStretch: "125%" }}>{data.score ?? "–"}</span>
+              <span className="lt-caps pb-1.5 text-[14px]" style={{ color: "var(--text-secondary)" }}>out of 100</span>
+            </div>
+            <div className="mt-2 text-[14px] font-semibold" style={{ color: "var(--text-secondary)" }}>
+              {data.score === null ? "Nothing to measure in this period yet" : data.score >= data.target ? `On target (${data.target})` : `${data.target - data.score} below the ${data.target} target`}
+            </div>
+            {delta !== null && (
+              <div className="mt-1 inline-flex items-center gap-1 text-[13.5px] font-semibold" style={{ color: delta >= 0 ? GOOD : BAD }}>
+                {delta >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+                {delta === 0 ? "Same as" : `${delta > 0 ? "+" : ""}${delta} vs`} the previous period
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {!data && busy && <div className="flex justify-center py-14"><Loader2 className="h-6 w-6 animate-spin" style={{ color: "var(--text-muted)" }} /></div>}
-      {!data && !busy && err && <p className="py-10 text-center text-[13.5px]" style={{ color: "#dc2626" }}>Could not work out the score: {err}</p>}
+      {/* ruled ledger: one row per step */}
+      <div className="min-w-0 flex-[1_1_520px] rounded-[4px]" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}>
+        {!data && busy && <div className="flex justify-center py-14"><Loader2 className="h-6 w-6 animate-spin" style={{ color: "var(--text-muted)" }} /></div>}
+        {!data && !busy && err && <p className="m-0 px-[22px] py-10 text-[14.5px]" style={{ color: "var(--alert)" }}>Could not work out the score: {err}</p>}
 
-      {data && empty && (
-        <p className="py-10 text-center text-[14px]" style={{ color: "var(--text-muted)" }}>Nothing to measure in this period yet. Scores appear once tasks fall due.</p>
-      )}
+        {data && data.parts.map((p, i) => (
+          <div key={p.key} title={p.hint} className="grid h-[46px] grid-cols-[minmax(0,130px)_minmax(0,1fr)_auto] items-center gap-x-5 px-[22px] sm:grid-cols-[190px_minmax(0,1fr)_150px]" style={{ borderBottom: i < data.parts.length - 1 || true ? "1px solid var(--divider)" : "none" }}>
+            <span className="truncate text-[15px] font-medium" style={{ color: "var(--text-primary)" }}>{p.label}</span>
+            <span className="h-2.5 overflow-hidden rounded-[2px]" style={p.pct === null ? { backgroundImage: hatch } : { background: "var(--divider)" }}>
+              {p.pct !== null && <span className="block h-full" style={{ width: `${p.pct}%`, background: tone(p.pct, data.target), transition: "width .5s ease" }} />}
+            </span>
+            <span className="text-right text-[15px] tabular-nums" style={{ color: "var(--text-secondary)" }}>
+              {p.pct === null ? "—" : <><b style={{ color: "var(--text-primary)" }}>{p.pct}%</b><span className="hidden sm:inline text-[13px]"> · {p.ok} of {p.total}</span></>}
+            </span>
+          </div>
+        ))}
 
-      {data && !empty && (
-        <>
-          <div className="mt-5 grid items-center gap-6 lg:grid-cols-[230px_1fr_1fr]">
-            {/* score */}
-            <div className="flex flex-col items-center text-center">
-              <Ring value={data.score} target={data.target} />
-              <div className="mt-1 text-[13px] font-semibold" style={{ color: "var(--text-secondary)" }}>
-                {data.score === null ? "Nothing to measure in this period yet" : data.score >= data.target ? "On target" : `${data.target - data.score} below the ${data.target} target`}
-              </div>
-              {delta !== null && (
-                <div className="mt-1 inline-flex items-center gap-1 text-[13px] font-bold" style={{ color: delta >= 0 ? GOOD : BAD }}>
-                  {delta >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
-                  {delta === 0 ? "Same as" : `${delta > 0 ? "+" : ""}${delta} vs`} the previous period
-                </div>
-              )}
-            </div>
+        {data && empty && (
+          <p className="m-0 px-[22px] py-4 text-[14.5px]" style={{ color: "var(--text-secondary)" }}>Nothing to measure in this period yet. Scores appear once tasks fall due.</p>
+        )}
 
-            {/* breakdown */}
-            <div className="space-y-3.5">
-              {data.parts.map((p) => (
-                <div key={p.key} title={p.hint}>
-                  <div className="mb-1 flex items-baseline justify-between gap-3 text-[13.5px]">
-                    <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{p.label}</span>
-                    <span style={{ color: "var(--text-muted)" }}>{p.pct === null ? "no data" : <><b style={{ color: "var(--text-primary)" }}>{p.pct}%</b> · {p.ok} of {p.total} on time</>}</span>
-                  </div>
-                  <div className="h-2.5 overflow-hidden rounded-full" style={{ background: "var(--card-border)" }}>
-                    <div className="h-full rounded-full" style={{ width: `${p.pct ?? 0}%`, background: tone(p.pct, data.target), transition: "width .5s ease" }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* trend */}
-            <div>
-              <div className="mb-1 text-center text-[12.5px] font-bold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>Trend</div>
+        {data && !empty && (
+          <>
+            <div className="px-[22px] pb-1 pt-4">
+              <div className="lt-caps mb-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>Trend</div>
               <Trend points={data.trend} target={data.target} />
             </div>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border-t pt-4 text-center text-[13.5px]" style={{ borderColor: "var(--divider)", color: "var(--text-secondary)" }}>
-            {data.weakest && data.weakest.pct < data.target && (
-              <span>Biggest chance to improve: <b style={{ color: "var(--text-primary)" }}>{data.weakest.label.toLowerCase()}</b> ({data.weakest.pct}%)</span>
-            )}
-            <Link href="/tasks" className="inline-flex items-center gap-1.5 font-semibold" style={{ color: data.rightNow.overdue ? BAD : "var(--text-secondary)" }}>
-              <ListChecks className="h-4 w-4" />
-              Right now: {data.rightNow.overdue} overdue of {data.rightNow.open} open tasks
-            </Link>
-            <span style={{ color: "var(--text-muted)" }}>{data.requests} request{data.requests === 1 ? "" : "s"} received in this period</span>
-          </div>
-        </>
-      )}
-    </div>
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-2 px-[22px] py-4 text-[14px]" style={{ borderTop: "1px solid var(--card-border)", color: "var(--text-secondary)" }}>
+              {data.weakest && data.weakest.pct < data.target && (
+                <span>Biggest chance to improve: <b style={{ color: "var(--text-primary)" }}>{data.weakest.label.toLowerCase()}</b> ({data.weakest.pct}%)</span>
+              )}
+              <Link href="/tasks" className="inline-flex items-center gap-1.5 font-semibold" style={{ color: data.rightNow.overdue ? "var(--alert)" : "var(--text-secondary)" }}>
+                <ListChecks className="h-4 w-4" />
+                Right now: {data.rightNow.overdue} overdue of {data.rightNow.open} open tasks
+              </Link>
+              <span style={{ color: "var(--text-muted)" }}>{data.requests} request{data.requests === 1 ? "" : "s"} received in this period</span>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
   )
 }

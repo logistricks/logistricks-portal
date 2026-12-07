@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from 'next'
-import { IBM_Plex_Sans, IBM_Plex_Mono, Bricolage_Grotesque } from 'next/font/google'
+import { Public_Sans, IBM_Plex_Mono, Archivo } from 'next/font/google'
 import './globals.css'
 
-const ibmPlexSans = IBM_Plex_Sans({
+// Body: Public Sans. Headings and labels: Archivo, which has a width axis (condensed labels, wide titles).
+const publicSans = Public_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
 })
 
-const bricolage = Bricolage_Grotesque({
+const archivo = Archivo({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
+  axes: ['wdth'],
   variable: '--font-display',
   display: 'swap',
 })
@@ -57,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} ${bricolage.variable}`}>
+    <html lang="en" className={`${publicSans.variable} ${ibmPlexMono.variable} ${archivo.variable}`}>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -70,7 +70,7 @@ export default function RootLayout({
             __html: `(function(){try{
               var p=location.pathname;if(p.indexOf('/login')===0||p.indexOf('/api')===0)return;
               var d=document.documentElement,t=localStorage.getItem('portal-theme');
-              d.style.backgroundColor=t==='dark'?'#0C1424':'#f2f5fa';
+              d.style.backgroundColor=t==='dark'?'#0C1424':'#f2f0eb';
               var c=JSON.parse(localStorage.getItem('portal-theme-colors')||'null');
               if(c){
                 if(c.primaryDark)d.style.setProperty('--brand-navy',c.primaryDark);

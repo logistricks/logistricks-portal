@@ -1,14 +1,13 @@
 "use client"
 
-import { HeroChip, PageHero } from "@/components/portal/page-hero"
+import { BandLink, PageBand } from "@/components/portal/page-band"
 import { TYPE_LABEL } from "@/lib/shipment-types"
 import { EmailDropZone } from "@/components/portal/email-drop-zone"
 import { IntakeLogButton } from "@/components/portal/intake-log-button"
 import { isSeaOnly, exwNeedsAddress } from "@/lib/shipment-labels"
 import { regionOf, toCountryCode } from "@/lib/countries"
-import { Seg } from "@/components/portal/seg"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { ChevronDown, Clock, ExternalLink, Eye, FileText, LayoutGrid, List as ListIcon, Loader2, Mail, MapPinOff, MessageCircle, PenLine, RefreshCw, Search, SlidersHorizontal, TriangleAlert, X, Zap } from "lucide-react"
+import { ChevronDown, ExternalLink, Eye, FileText, Inbox, LayoutGrid, List as ListIcon, Loader2, Mail, MessageCircle, PenLine, RefreshCw, Search, SlidersHorizontal, X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/components/ui/toast"
 import { SpecialRequestsDialog } from "@/components/portal/special-requests"
@@ -47,64 +46,49 @@ function parseArrayField(value: string | null | undefined): string {
   return value
 }
 
-function Toggle({ on, onClick, children, count, tone }: { on: boolean; onClick: () => void; children: React.ReactNode; count?: number; tone?: string }) {
-  const c = tone ?? "var(--brand-accent)"
+const STATUS_MARK: Record<Stage, { fill: boolean; c: string }> = {
+  Pending: { fill: false, c: "var(--text-primary)" }, Waiting: { fill: false, c: "#b45309" }, Approved: { fill: true, c: "#15803d" }, Rejected: { fill: true, c: "var(--alert)" },
+  "Sent to Carrier": { fill: true, c: "var(--text-primary)" }, Quoted: { fill: true, c: "var(--text-primary)" }, Closed: { fill: false, c: "var(--text-muted)" },
+}
+
+/** Status as a small square marker and plain words (outlined = still open, filled = moved on). */
+function StatusMark({ status, quoteCount, outcome, wonLost }: { status: RequestStatus; quoteCount?: number; outcome?: string; wonLost?: string | null }) {
+  const { stage, target, delivery } = parseStatus(status)
+  const m = STATUS_MARK[stage]
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className="rq-chip-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] font-bold"
-      style={{
-        border: `1.5px solid ${on ? c : "var(--card-border)"}`,
-        background: on ? `color-mix(in srgb, ${c} 16%, var(--card-bg))` : "var(--card-bg)",
-        color: on ? c : "var(--text-secondary)",
-      }}
-    >
-      {children}
-      {count !== undefined && (
-        <span className="rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums" style={{ background: on ? c : "var(--table-header-bg)", color: on ? "#fff" : "var(--text-muted)" }}>{count}</span>
-      )}
-    </button>
+    <span className="inline-flex flex-col items-start gap-1">
+      <span className="flex items-center gap-2 text-[15px]" style={{ color: "var(--text-primary)" }}>
+        <span aria-hidden className="h-[9px] w-[9px] shrink-0 rounded-[1px]" style={{ border: `2px solid ${m.c}`, background: m.fill ? m.c : "transparent", boxSizing: "border-box" }} />
+        {stage === "Waiting" ? "Waiting for approval" : stage}{stage === "Quoted" && quoteCount ? ` · ${quoteCount}` : ""}
+      </span>
+      {(target || delivery) && <span className="text-[13.5px]" style={{ color: "var(--text-secondary)" }}>{[target === "Reply" ? "Reply" : target ? "To carrier" : null, delivery].filter(Boolean).join(" · ")}</span>}
+      {outcome && <span className="text-[13px] font-semibold uppercase tracking-wide" style={{ color: wonLost === "won" ? "#15803d" : wonLost === "lost" ? "var(--alert)" : "var(--text-secondary)" }}>{outcome}</span>}
+    </span>
   )
 }
 
-function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
+/** Origin above destination on one route line: solid first half, dashed second half, a dot at each end. */
+function RouteLine({ origin, originFlag, destination, destinationFlag }: { origin: string; originFlag?: string; destination: string; destinationFlag?: string; stacked?: boolean }) {
+  const line = (flag: string | undefined, name: string) => (
+    <div className="flex h-4 min-w-0 items-center gap-2">
+      {flag && <span aria-hidden className="shrink-0 text-[15px] leading-none">{flag}</span>}
+      <span className="truncate text-[15px] font-semibold leading-none" title={name}>{name}</span>
+    </div>
+  )
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 sm:justify-start">
-      <span className="w-[74px] shrink-0 text-center text-[10.5px] font-bold uppercase tracking-wider sm:text-left" style={{ color: "var(--text-secondary)" }}>{label}</span>
-      {children}
+    <div className="flex min-w-0 items-stretch gap-3">
+      <svg width="12" height="52" viewBox="0 0 12 52" aria-hidden className="shrink-0">
+        <circle cx="6" cy="8" r="4" fill="var(--brand-accent)" />
+        <path d="M6 12V26" stroke="var(--brand-accent)" strokeWidth="2" />
+        <path d="M6 26V40" stroke="var(--brand-accent)" strokeWidth="2" strokeDasharray="3 3" />
+        <circle cx="6" cy="44" r="4" fill="var(--brand-accent)" />
+      </svg>
+      <div className="flex h-[52px] min-w-0 flex-col justify-between">{line(originFlag, origin)}{line(destinationFlag, destination)}</div>
     </div>
   )
 }
 
-function Chip({ tone, icon, children, title }: { tone: "red" | "amber" | "blue" | "slate"; icon?: React.ReactNode; children: React.ReactNode; title?: string }) {
-  const t = { red: "#ef4444", amber: "#d97706", blue: "#3b82f6", slate: "#64748b" }[tone]
-  return (
-    <span title={title} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-bold"
-      style={{ background: `color-mix(in srgb, ${t} 14%, transparent)`, color: t, border: `1px solid color-mix(in srgb, ${t} 35%, transparent)` }}>
-      {icon}{children}
-    </span>
-  )
-}
-
-const STATUS_TONE: Record<Stage, string> = {
-  Pending: "var(--brand-accent)", Waiting: "#d97706", Approved: "#10b981", Rejected: "#ef4444",
-  "Sent to Carrier": "#3b82f6", Quoted: "#0ea5e9", Closed: "#64748b",
-}
-
-function StatusPill({ status, quoteCount }: { status: RequestStatus; quoteCount?: number }) {
-  const { stage, target, delivery } = parseStatus(status)
-  const c = STATUS_TONE[stage]
-  return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      <span className="rounded-full px-3 py-1 text-[12px] font-bold" style={{ background: `color-mix(in srgb, ${c} 16%, transparent)`, color: c }}>{stage === "Waiting" ? "Waiting for approval" : stage}{stage === "Quoted" && quoteCount ? ` · ${quoteCount}` : ""}</span>
-      {target && <span className="rounded-full px-3 py-1 text-[12px] font-semibold" style={{ border: "1px solid var(--card-border)", color: "var(--text-secondary)" }}>{target}</span>}
-      {delivery && <span className="rounded-full px-3 py-1 text-[12px] font-semibold" style={{ border: "1px solid var(--card-border)", color: delivery === "Sent" ? "#10b981" : "#d97706" }}>{delivery}</span>}
-    </span>
-  )
-}
-
+const LIST_COLS = "grid grid-cols-[24px_minmax(0,1.2fr)_minmax(0,1.75fr)_96px_132px_132px_84px] items-center gap-x-4 px-2.5"
 
 export default function RequestsPage() {
   const router = useRouter()
@@ -188,7 +172,7 @@ export default function RequestsPage() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
-      if (e.key === "/" && !(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable))) { e.preventDefault(); setFiltersOpen(true); setTimeout(() => searchRef.current?.focus(), 60) }
+      if (e.key === "/" && !(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable))) { e.preventDefault(); searchRef.current?.focus() }
     }
     window.addEventListener("keydown", k)
     return () => window.removeEventListener("keydown", k)
@@ -228,15 +212,6 @@ export default function RequestsPage() {
     const f = flagsOf(r)
     return r.aog || r.dgr || f.exw || f.missing > 0 || f.low || f.urgent
   }, [flagsOf])
-
-  const lateChip = (r: FreightRequest) => {
-    const l = lateMap[String(r.id)]
-    if (!l) return null
-    const txt = l.lateH < 48 ? `${Math.max(1, Math.floor(l.lateH))}h` : `${Math.floor(l.lateH / 24)}d`
-    return l.stuck
-      ? <Chip tone="red" icon={<Clock className="h-3 w-3" />} title={`${l.title} — stuck for ${txt}`}>Stuck {txt}</Chip>
-      : <Chip tone="amber" icon={<Clock className="h-3 w-3" />} title={`${l.title} — ${txt} past its time limit`}>Overdue {txt}</Chip>
-  }
 
   /** Export = leaves the home country, import = arrives in it, cross-trade = neither. Region = where the other end is. */
   const geoOf = useCallback((r: FreightRequest) => {
@@ -368,8 +343,8 @@ export default function RequestsPage() {
 
   if (loading) {
     return (
-      <div className="portal-page space-y-5 p-6">
-        <PageHero eyebrow="Inbox" title="Requests" />
+      <div className="portal-page">
+        <PageBand title="Requests" />
         <div className="flex items-center justify-center gap-2 py-24" style={{ color: "var(--text-muted)" }}>
           <Loader2 className="h-5 w-5 animate-spin" />
           <span className="text-sm">Loading requests…</span>
@@ -378,425 +353,332 @@ export default function RequestsPage() {
     )
   }
 
+  // ---- shared pieces for the list and the cards ----
+  type FlagItem = { k: string; text: string; critical?: boolean; tone?: string; title?: string; onClick?: () => void }
+  const flagsFor = (r: FreightRequest): FlagItem[] => {
+    const f = flagsOf(r)
+    const late = lateMap[String(r.id)]
+    const lateTxt = late ? (late.lateH < 48 ? `${Math.max(1, Math.floor(late.lateH))}h` : `${Math.floor(late.lateH / 24)}d`) : ""
+    const out: FlagItem[] = []
+    if (r.aog) out.push({ k: "aog", text: "AOG", critical: true })
+    if (late?.stuck) out.push({ k: "late", text: `Stuck ${lateTxt}`, critical: true, title: late.title })
+    if (f.exw) out.push({ k: "exw", text: "EXW address", critical: true, title: "EXW: pickup address missing" })
+    if (f.missing > 0) out.push({ k: "miss", text: `Missing ${f.missing}`, critical: true, title: `Missing: ${r.missingFields.join(", ")}` })
+    if (late && !late.stuck) out.push({ k: "late", text: `Overdue ${lateTxt}`, tone: "#b45309", title: late.title })
+    if (r.dgr) out.push({ k: "dgr", text: "DGR", critical: true })
+    if (f.urgent) out.push({ k: "urg", text: "Urgent", tone: "#b45309" })
+    if ((r.specialRequirements?.length ?? 0) > 0) out.push({ k: "sp", text: `Special · ${r.specialRequirements.length}`, title: "Show the special requests", onClick: () => setSpecialFor(r) })
+    if (f.low) out.push({ k: "low", text: "Low conf.", title: "The AI was not confident reading this request" })
+    return out
+  }
+  const FlagList = ({ items, inline }: { items: FlagItem[]; inline?: boolean }) => (
+    items.length ? (
+      <div className={inline ? "flex flex-wrap items-center gap-x-3 gap-y-1" : "flex flex-col items-start gap-1.5"}>
+        {items.map((fl) => {
+          const st = { color: fl.critical ? "var(--alert)" : fl.tone ?? "var(--text-primary)" }
+          return fl.onClick
+            ? <button key={fl.k} type="button" title={fl.title} onClick={(e) => { e.stopPropagation(); fl.onClick!() }} className="text-[14.5px] font-semibold underline decoration-dotted underline-offset-4" style={st}>{fl.text}</button>
+            : <span key={fl.k} title={fl.title} className="text-[14.5px] font-semibold" style={st}>{fl.text}</span>
+        })}
+      </div>
+    ) : <span className="text-[14.5px]" style={{ color: "var(--text-muted)" }}>None</span>
+  )
+  const stageName = (st: Stage) => (st === "Waiting" ? "Waiting for approval" : st)
+  const heading = stages.length === 1 && results.length === 0 ? stageName(stages[0]) : results.length ? "Results" : "Requests"
+  const sortLabel = sortBy === "priority" ? "AOG / DGR first" : sortBy === "oldest" ? "oldest first" : "newest first"
+  const needAttention = requests.filter((r) => isFlagged(r)).length
+  const overdueCount = Object.keys(lateMap).length
+
+  // ---- left rail ----
+  const railBtn = (label: React.ReactNode, on: boolean, onClick: () => void, count?: number) => (
+    <button type="button" aria-pressed={on} onClick={onClick}
+      className="flex h-10 w-full items-center justify-between rounded-[5px] px-3 text-left text-[14.5px] transition-colors"
+      style={on ? { background: "var(--seg-on-bg)", color: "var(--seg-on-fg)", fontWeight: 600 } : { color: "var(--text-primary)", fontWeight: 500 }}>
+      <span>{label}</span>
+      {count !== undefined && <span className="text-[13.5px] font-medium tabular-nums" style={{ color: on ? "var(--seg-on-fg)" : "var(--text-secondary)", opacity: on ? 0.8 : 1 }}>{count}</span>}
+    </button>
+  )
+  const railCheck = (label: React.ReactNode, on: boolean, onClick: () => void, count?: number) => (
+    <label className="flex h-[34px] cursor-pointer items-center gap-2.5 text-[14.5px]" style={{ color: "var(--text-primary)" }}>
+      <input type="checkbox" checked={on} onChange={onClick} className="h-[17px] w-[17px]" style={{ accentColor: "var(--seg-on-bg)" }} />
+      <span className="flex-1">{label}</span>
+      {count !== undefined && <span className="text-[13.5px] tabular-nums" style={{ color: "var(--text-secondary)" }}>{count}</span>}
+    </label>
+  )
+  const railGroup = (title: string, children: React.ReactNode, first?: boolean) => (
+    <div className={first ? "" : "mt-7"}>
+      <div className="lt-caps mb-2 pb-2.5 text-[13px]" style={{ color: "var(--text-secondary)", borderBottom: "1px solid var(--card-border)" }}>{title}</div>
+      {children}
+    </div>
+  )
+
   return (
-    <div className="portal-page space-y-4 p-6">
-      <PageHero
-        eyebrow="Inbox"
+    <div className="portal-page pb-4">
+      <PageBand
         title="Requests"
-        titleExtra={
-          <button
-            onClick={() => load()}
-            title={lastUpdated ? `Last synced ${lastUpdated.toLocaleTimeString()}` : "Refresh"}
-            aria-label="Refresh"
-            className="spin-once inline-flex h-[34px] w-[34px] items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
-            style={{ border: "1px solid rgba(255,255,255,0.28)", background: "rgba(255,255,255,0.08)" }}
-          >
-            <RefreshCw className="h-4 w-4" />
-          </button>
+        extra={
+          <BandLink onClick={() => load()} title={lastUpdated ? `Last synced ${lastUpdated.toLocaleTimeString()}` : "Refresh"}>
+            <RefreshCw className="h-3.5 w-3.5" />Refresh
+          </BandLink>
         }
-        left={
-          <>
-            <div className="flex flex-col items-center gap-1.5 text-center">
-            <button type="button" onClick={() => { setDropOpen(true); setManualSignal((n) => n + 1) }}
-              className="inline-flex h-[34px] items-center gap-2 rounded-full px-4 text-[13px] font-bold transition-all hover:brightness-90"
-              style={{ background: "var(--brand-accent)", color: "var(--brand-navy)", boxShadow: "0 10px 22px -12px rgb(var(--brand-accent-rgb) / 0.9)" }}>
-              <PenLine className="h-4 w-4" /> Enter manually
-            </button>
-            <span className="text-[12px] text-white/55">or drop an email anywhere on the page</span>
-            </div>
-          </>
-        }
-        right={
-          <>
-            <div className="grid grid-cols-2 gap-1.5">
-              <HeroChip>{requests.length} total</HeroChip>
-              <HeroChip>{requests.filter((r) => isFlagged(r)).length} need attention</HeroChip>
-              {Object.keys(lateMap).length > 0 && <HeroChip>{Object.keys(lateMap).length} overdue</HeroChip>}
-              <IntakeLogButton />
-            </div>
-          </>
-        }
-        belowOpen={dropOpen}
-        below={
-          <div className="relative rounded-2xl p-3" style={{ background: "rgba(255,255,255,0.94)" }}>
-            <button type="button" onClick={() => setDropOpen(false)} aria-label="Hide" title="Hide" className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:brightness-90" style={{ background: "var(--table-header-bg)", color: "var(--text-secondary)" }}>
-              <ChevronDown className="h-4 w-4 rotate-180" />
-            </button>
-            <EmailDropZone kind="request" slim manualSignal={manualSignal} onActive={(a) => { if (a) setDropOpen(true) }} onDone={() => load(true)} />
-          </div>
-        }
+        stats={[
+          { n: requests.length, label: "TOTAL" },
+          { n: needAttention, label: "NEED ATTENTION" },
+          ...(overdueCount > 0 ? [{ n: overdueCount, label: "OVERDUE" }] : []),
+        ]}
       />
 
-      {/* Filter bar: status always, the rest slides out */}
-      <div className="ds-card">
-        <div className="flex flex-wrap items-center justify-center gap-3 p-3">
-          <Seg label="Status" items={[
-            { key: "all", label: "All", on: stages.length === 0 && results.length === 0, onClick: showAll, count: requests.length },
-            ...STAGES.map((st) => ({ key: st, label: st === "Waiting" ? "Waiting for approval" : st, on: stages.includes(st), onClick: () => flipStage(st), count: stageCounts[st] ?? 0 })),
-          ]} />
-          <Seg label="View" items={([["cards", LayoutGrid, "Cards"], ["table", ListIcon, "List"]] as const).map(([k, Ic, l]) => ({ key: k, label: <><Ic className="h-4 w-4" />{l}</>, on: view === k, onClick: () => setView(k) }))} />
+      <div className="grid grid-cols-1 gap-x-11 pt-8 lg:grid-cols-[224px_minmax(0,1fr)]">
+        {/* Left rail: status first, then every other filter */}
+        <aside aria-label="Filters" className="self-start">
           <button type="button" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen}
-            className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-bold transition-colors hover:brightness-95"
-            style={{ border: "1.5px solid var(--card-border)", background: "var(--card-bg)", color: "var(--text-primary)" }}>
+            className="mb-4 flex h-10 items-center gap-2 rounded-[6px] px-3.5 text-[14px] font-medium lg:hidden"
+            style={{ border: "1px solid var(--input-border)", color: "var(--text-primary)" }}>
             <SlidersHorizontal className="h-4 w-4" /> Filters
             {hasActiveFilters && <span className="h-2 w-2 rounded-full" style={{ background: "var(--brand-accent)" }} />}
-            <ChevronDown className="h-4 w-4 transition-transform duration-300" style={{ transform: filtersOpen ? "rotate(180deg)" : "none" }} />
+            <ChevronDown className="h-4 w-4 transition-transform" style={{ transform: filtersOpen ? "rotate(180deg)" : "none" }} />
           </button>
-        </div>
-        <div className="grid transition-[grid-template-rows] duration-300 ease-out" style={{ gridTemplateRows: filtersOpen ? "1fr" : "0fr" }}>
-          <div className="overflow-hidden">
-            <div className="space-y-2.5 px-4 pb-4 pt-3" style={{ borderTop: "1px solid var(--divider)" }}>
-              {stages.includes("Approved") && (
-                <FilterRow label="Approved">
-                  <Seg label="Approved target" items={[
-                    { key: "Carrier", label: "To carrier", on: targets.includes("Carrier"), onClick: () => flip(setTargets, "Carrier") },
-                    { key: "Reply", label: "Reply", on: targets.includes("Reply"), onClick: () => flip(setTargets, "Reply") },
-                  ]} />
-                  <Seg label="Approved delivery" items={[
-                    { key: "Pending send", label: "Pending send", on: deliveries.includes("Pending send"), onClick: () => flip(setDeliveries, "Pending send") },
-                    { key: "Sent", label: "Sent", on: deliveries.includes("Sent"), onClick: () => flip(setDeliveries, "Sent") },
-                  ]} />
-                </FilterRow>
-              )}
-              <FilterRow label="Result">
-                <Seg label="Result" items={[
-                  { key: "won", label: "Won", on: results.includes("won"), onClick: () => { flip(setResults, "won"); setStages([]) }, count: requests.filter((r) => r.outcome === "won").length },
-                  { key: "lost", label: "Lost", on: results.includes("lost"), onClick: () => { flip(setResults, "lost"); setStages([]) }, count: requests.filter((r) => r.outcome === "lost").length },
-                ]} />
-              </FilterRow>
-              <FilterRow label="Source">
-                <Seg label="Source" items={[
-                  { key: "Email", label: <><Mail className="h-3.5 w-3.5" />Email</>, on: sources.includes("Email"), onClick: () => flip(setSources, "Email") },
-                  { key: "WhatsApp", label: <><MessageCircle className="h-3.5 w-3.5" />WhatsApp</>, on: sources.includes("WhatsApp"), onClick: () => flip(setSources, "WhatsApp") },
-                ]} />
-              </FilterRow>
-              <FilterRow label="Flags">
-                <Seg label="Flags" items={[
-                  { key: "attn", label: <><TriangleAlert className="h-3.5 w-3.5" />Needs attention</>, on: onlyFlagged, onClick: () => setOnlyFlagged((v) => !v) },
-                  { key: "late", label: <><Clock className="h-3.5 w-3.5" />Overdue</>, on: onlyOverdue, onClick: () => setOnlyOverdue((v) => !v), count: Object.keys(lateMap).length },
-                ]} />
-              </FilterRow>
-              {homeCodes.length > 0 && (
-                <FilterRow label="Direction">
-                  <Seg label="Direction" items={(["Export", "Import", "Cross-trade"] as const).map((d) => ({ key: d, label: d, on: directions.includes(d), onClick: () => flip(setDirections, d), count: requests.filter((r) => geoOf(r).direction === d).length }))} />
-                </FilterRow>
-              )}
-              {regionOptions.length > 0 && (
-                <FilterRow label="Region">
-                  <Seg label="Region" items={regionOptions.map((g) => ({ key: g, label: g, on: regions.includes(g), onClick: () => flip(setRegions, g), count: requests.filter((r) => geoOf(r).regions.includes(g)).length }))} />
-                </FilterRow>
-              )}
-              <FilterRow label="Search">
-                <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "var(--text-muted)" }} />
-                  <input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Ref, sender, cargo, route…  ( / )"
-                    className="h-10 w-full rounded-xl pl-10 pr-8 text-[14px] outline-none"
-                    style={{ border: "1.5px solid var(--card-border)", background: "var(--card-bg)", color: "var(--text-primary)" }} />
-                  {search && (
-                    <button onClick={() => setSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2" style={{ color: "var(--text-muted)" }} aria-label="Clear search"><X className="h-3.5 w-3.5" /></button>
-                  )}
-                </div>
-              </FilterRow>
-              <FilterRow label="Sort">
-                <Seg label="Sort order" items={([["priority", "AOG / DGR first"], ["newest", "Newest first"], ["oldest", "Oldest first"]] as const).map(([k, l]) => ({ key: k, label: l, on: sortBy === k, onClick: () => setSortBy(k) }))} />
-                {hasActiveFilters && <button onClick={clearFilters} className="text-xs font-bold" style={{ color: "var(--brand-accent)" }}>Reset filters</button>}
-              </FilterRow>
+          <div className={`${filtersOpen ? "block" : "hidden"} mb-6 lg:mb-0 lg:block`}>
+            {railGroup("STATUS", <div className="space-y-px">
+              {railBtn("All", stages.length === 0 && results.length === 0, showAll, requests.length)}
+              {STAGES.map((st) => <div key={st}>{railBtn(stageName(st), stages.includes(st), () => flipStage(st), stageCounts[st] ?? 0)}</div>)}
+            </div>, true)}
+            {stages.includes("Approved") && railGroup("APPROVED", <>
+              {railCheck("To carrier", targets.includes("Carrier"), () => flip(setTargets, "Carrier"))}
+              {railCheck("Reply", targets.includes("Reply"), () => flip(setTargets, "Reply"))}
+              {railCheck("Pending send", deliveries.includes("Pending send"), () => flip(setDeliveries, "Pending send"))}
+              {railCheck("Sent", deliveries.includes("Sent"), () => flip(setDeliveries, "Sent"))}
+            </>)}
+            {railGroup("RESULT", <>
+              {railCheck("Won", results.includes("won"), () => { flip(setResults, "won"); setStages([]) }, requests.filter((r) => r.outcome === "won").length)}
+              {railCheck("Lost", results.includes("lost"), () => { flip(setResults, "lost"); setStages([]) }, requests.filter((r) => r.outcome === "lost").length)}
+            </>)}
+            {railGroup("SOURCE", <>
+              {railCheck(<span className="flex items-center gap-2"><Mail className="h-3.5 w-3.5" />Email</span>, sources.includes("Email"), () => flip(setSources, "Email"))}
+              {railCheck(<span className="flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</span>, sources.includes("WhatsApp"), () => flip(setSources, "WhatsApp"))}
+            </>)}
+            {railGroup("FLAGS", <>
+              {railCheck("Needs attention", onlyFlagged, () => setOnlyFlagged((v) => !v), needAttention)}
+              {railCheck("Overdue", onlyOverdue, () => setOnlyOverdue((v) => !v), overdueCount)}
+            </>)}
+            {homeCodes.length > 0 && railGroup("DIRECTION",
+              (["Export", "Import", "Cross-trade"] as const).map((d) => <div key={d}>{railCheck(d, directions.includes(d), () => flip(setDirections, d), requests.filter((r) => geoOf(r).direction === d).length)}</div>))}
+            {regionOptions.length > 0 && railGroup("REGION",
+              regionOptions.map((g) => <div key={g}>{railCheck(g, regions.includes(g), () => flip(setRegions, g), requests.filter((r) => geoOf(r).regions.includes(g)).length)}</div>))}
+            {hasActiveFilters && (
+              <button type="button" onClick={clearFilters} className="mt-5 text-[14px] underline underline-offset-[3px]" style={{ color: "var(--text-secondary)" }}>Reset filters</button>
+            )}
+          </div>
+        </aside>
+
+        <div className="min-w-0">
+          {/* Heading and the two actions */}
+          <div className="flex flex-wrap items-end justify-between gap-3.5">
+            <div>
+              <h2 className="m-0 text-[30px] font-extrabold leading-[1.1]" style={{ color: "var(--text-primary)" }}>{heading}</h2>
+              <div className="mt-1.5 text-[14.5px]" style={{ color: "var(--text-secondary)" }}>{filtered.length} request{filtered.length === 1 ? "" : "s"}, {sortLabel}</div>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <IntakeLogButton />
+              <button type="button" onClick={() => { setDropOpen(true); setManualSignal((n) => n + 1) }}
+                className="inline-flex h-10 items-center gap-2 rounded-[6px] px-[18px] text-[14.5px] font-semibold transition-colors hover:brightness-95"
+                style={{ background: "var(--brand-accent)", color: "var(--brand-navy)" }}>
+                <PenLine className="h-4 w-4" /> Enter manually
+              </button>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Bulk action bar */}
-      {selected.length > 0 && (
-        <div
-          className="flex flex-wrap items-center gap-3 rounded-lg px-4 py-3"
-          style={{ background: "rgb(var(--brand-accent-rgb) / 0.08)", border: "1px solid rgb(var(--brand-accent-rgb) / 0.25)" }}
-        >
-          <span className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-            {selected.length} selected
-          </span>
-          <button
-            onClick={() => setShowRfqModal(true)}
-            disabled={bulkBusy}
-            className="rounded-md px-3 py-1.5 text-sm font-bold text-white transition-colors disabled:opacity-50"
-            style={{ background: "var(--brand-accent)" }}
-          >
-            Send to Carriers
-          </button>
-          <button
-            onClick={() => bulkUpdateStatus("Closed")}
-            disabled={bulkBusy}
-            className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50"
-            style={{ border: "1px solid var(--card-border)", background: "var(--card-bg)", color: "var(--text-primary)" }}
-          >
-            {bulkBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Mark as Closed
-          </button>
-          <button
-            onClick={() => setSelected([])}
-            className="ml-auto text-xs"
-            style={{ color: "var(--text-muted)" }}
-          >
-            Clear
-          </button>
-        </div>
-      )}
-
-      {/* Table */}
-      <div id="requests-table" className={view === "table" ? "ds-card scroll-mt-24 overflow-hidden" : "scroll-mt-24"}>
-        {view === "cards" ? (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
-            {filtered.map((r) => {
-              const f = flagsOf(r)
-              const sea = isSeaOnly(r.modes)
-              return (
-                <div key={r.id} onClick={() => router.push(`/requests/${r.id}`)} title="Click to open the request"
-                  className={`rq-card ds-card relative flex cursor-pointer flex-col overflow-hidden text-center ${r.aog ? "rq-card-aog" : ""}`}
-                  style={{ borderRadius: 20, boxShadow: "0 10px 28px -16px rgba(15,30,54,0.35)" }}>
-                  <div className="relative px-4 pb-3 pt-4" style={{ background: "color-mix(in srgb, var(--brand-accent) 7%, var(--card-bg))", borderBottom: "1px solid var(--card-border)" }}>
-                    <input type="checkbox" aria-label={`Select ${r.senderName}`} checked={selected.includes(r.id)} onChange={() => {}} onClick={(e) => toggle(r.id, e)}
-                      className="absolute left-3.5 top-3.5 h-4 w-4" style={{ accentColor: "var(--brand-accent)" }} />
-                    <p className="font-mono text-[15px] font-extrabold tabular-nums tracking-wide" style={{ color: "var(--text-primary)" }}>{r.requestRef ?? (r.id ? `LT-${r.id}` : "")}</p>
-                    <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
-                      <StatusPill status={r.status} quoteCount={r.activeQuoteCount} />
-                      {r.outcome && <span title={r.bookingReference ? `Booking ${r.bookingReference}` : undefined} className="text-[11px] font-bold uppercase" style={{ color: r.outcome === "won" ? "#16a34a" : r.outcome === "lost" ? "#ef4444" : "#64748b" }}>{outcomeLabel(r)}</span>}
-                    </div>
-                  </div>
-                  {(() => {
-                    const late = lateMap[String(r.id)]
-                    const lateTxt = late ? (late.lateH < 48 ? `${Math.max(1, Math.floor(late.lateH))}h` : `${Math.floor(late.lateH / 24)}d`) : ""
-                    const flags: { k: string; text: string; critical?: boolean; tone?: string; title?: string; onClick?: () => void }[] = []
-                    if (r.aog) flags.push({ k: "aog", text: "AOG", critical: true })
-                    if (late?.stuck) flags.push({ k: "late", text: `Stuck ${lateTxt}`, critical: true, title: late.title })
-                    if (f.exw) flags.push({ k: "exw", text: "EXW address", critical: true, title: "EXW: pickup address missing" })
-                    if (f.missing > 0) flags.push({ k: "miss", text: `Missing ${f.missing}`, critical: true, title: `Missing: ${r.missingFields.join(", ")}` })
-                    if (late && !late.stuck) flags.push({ k: "late", text: `Overdue ${lateTxt}`, tone: "#d97706", title: late.title })
-                    if (r.dgr) flags.push({ k: "dgr", text: "DGR", tone: "#d97706" })
-                    if (f.urgent) flags.push({ k: "urg", text: "Urgent", tone: "#d97706" })
-                    if ((r.specialRequirements?.length ?? 0) > 0) flags.push({ k: "sp", text: `Special · ${r.specialRequirements.length}`, tone: "#2563eb", title: "Show the special requests", onClick: () => setSpecialFor(r) })
-                    if (f.low) flags.push({ k: "low", text: "Low conf.", title: "The AI was not confident reading this request" })
-                    const cell = (label: string, value: React.ReactNode, cls = "") => (
-                      <div className={`flex min-w-0 flex-col items-center justify-center gap-0.5 px-3 py-2.5 ${cls}`}>
-                        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{label}</span>
-                        <span className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[13px] font-semibold" style={{ color: "var(--text-primary)" }}>{value}</span>
-                      </div>
-                    )
-                    const top = "border-t [border-color:var(--card-border)]"
-                    const left = "border-l [border-color:var(--card-border)]"
-                    return (
-                      <div className="grid flex-1 grid-cols-2">
-                        {cell("Sender", <span className="flex max-w-full flex-col items-center">
-                          <span className="flex max-w-full items-center gap-1.5">
-                            {r.source === "WhatsApp" ? <MessageCircle className="h-3.5 w-3.5 shrink-0" style={{ color: "#22c55e" }} aria-label="WhatsApp" /> : <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: "#3b82f6" }} aria-label="Email" />}
-                            <span className="truncate">{r.senderName}</span>
-                          </span>
-                          <span className="max-w-full truncate text-[11.5px] font-normal" style={{ color: "var(--text-secondary)" }}>{r.source === "WhatsApp" ? r.senderPhone : r.senderEmail}</span>
-                        </span>)}
-                        {cell("Received", <span title={r.receivedExact} style={{ color: "var(--text-secondary)" }}>{r.receivedRelative}</span>, left)}
-                        {cell("Route", <span className="whitespace-nowrap">{sea && <span className="mr-1 text-[9.5px] font-bold" style={{ color: "var(--text-muted)" }}>POL</span>}{r.originFlag} {r.originCity} → {sea && <span className="mr-1 text-[9.5px] font-bold" style={{ color: "var(--text-muted)" }}>POD</span>}{r.destinationFlag} {r.destinationCity}{r.incoterm && <span className="ml-1.5 rounded-md px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide" style={{ color: "var(--text-muted)", background: "rgb(var(--brand-navy-rgb, 15 23 42) / 0.06)" }}>{r.incoterm}</span>}</span>, `col-span-2 ${top}`)}
-                        {cell("Cargo", <span className="max-w-full truncate">{r.cargoType}{r.equipment ? ` · ${parseArrayField(r.equipment)}` : ""}</span>, top)}
-                        {cell("Type", r.shipmentType ? TYPE_LABEL[r.shipmentType] : "—", `${top} ${left}`)}
-                        {cell("Flags", flags.length ? flags.map((fl, i) => {
-                          const st = { color: fl.critical ? "#dc2626" : fl.tone ?? "var(--text-secondary)" }
-                          return (
-                            <span key={fl.k} className="inline-flex items-center gap-2">
-                              {i > 0 && <span aria-hidden className="mx-0.5 inline-block h-3 w-px self-center" style={{ background: "var(--card-border)" }} />}
-                              {fl.onClick
-                                ? <button type="button" title={fl.title} onClick={(e) => { e.stopPropagation(); fl.onClick!() }} className="underline decoration-dotted underline-offset-2" style={st}>{fl.text}</button>
-                                : <span title={fl.title} style={st}>{fl.text}</span>}
-                            </span>
-                          )
-                        }) : <span style={{ color: "var(--text-muted)" }}>None</span>, `col-span-2 ${top}`)}
-                      </div>
-                    )
-                  })()}
-                  <div className="flex items-center justify-center gap-2 px-4 py-3" style={{ borderTop: "1px solid var(--card-border)", background: "color-mix(in srgb, var(--text-primary) 3%, var(--card-bg))" }} onClick={(e) => e.stopPropagation()}>
-                    <button onClick={() => setActive(r)} title="Quick preview" aria-label={`Quick preview of ${r.requestRef ?? r.senderName}`}
-                      className="rq-preview rq-preview-ghost inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-xl text-[13px] font-bold" style={{ background: "var(--card-bg)", color: "var(--text-primary)", border: "1.5px solid rgb(var(--brand-accent-rgb) / 0.55)" }}>
-                      <Eye className="h-4 w-4" style={{ color: "var(--brand-accent)" }} /> Preview
-                    </button>
-                    <a href={`/requests/${r.id}`} target="_blank" rel="noopener" title="Open full page in a new tab" aria-label="Open full page in a new tab"
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ border: "1px solid var(--card-border)", color: "var(--text-secondary)", background: "var(--card-bg)" }}>
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  </div>
-                </div>
-              )
-            })}
+          {/* The manual-entry panel opens here; dropping an email anywhere on the page also opens it */}
+          <div className="grid transition-[grid-template-rows] duration-300 ease-out" style={{ gridTemplateRows: dropOpen ? "1fr" : "0fr" }}>
+            <div className="overflow-hidden">
+              <div className="relative mt-5 rounded-[6px] p-3" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}>
+                <button type="button" onClick={() => setDropOpen(false)} aria-label="Hide" title="Hide" className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-[4px] transition-colors hover:brightness-95" style={{ background: "var(--table-header-bg)", color: "var(--text-secondary)" }}>
+                  <ChevronDown className="h-4 w-4 rotate-180" />
+                </button>
+                <EmailDropZone kind="request" slim manualSignal={manualSignal} onActive={(a) => { if (a) setDropOpen(true) }} onDone={() => load(true)} />
+              </div>
+            </div>
           </div>
-        ) : (
-        <div className="overflow-x-auto">
-          <table className="rq-table rq-list w-full text-center text-sm">
-            <thead style={{ background: "var(--table-header-bg)" }}>
-              <tr>
-                <th className="w-10 px-3 py-2.5">
-                  <input
-                    type="checkbox"
-                    aria-label="Select all"
-                    checked={filtered.length > 0 && selected.length === filtered.length}
-                    onChange={toggleAll}
-                    onClick={(e) => e.stopPropagation()}
-                    className="h-4 w-4"
-                    style={{ accentColor: "var(--brand-accent)" }}
-                  />
-                </th>
-                {["Ref", "Sender", "Route", "Cargo", "Details", ""].map((h, i) => (
-                  <th key={i} className={`${h === "Cargo" ? "hidden 2xl:table-cell " : ""}px-3 py-3.5 text-[11px] font-semibold uppercase tracking-wide`} style={{ color: "var(--text-muted)" }}>{h}</th>
+
+          {/* Search, sort, view */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="relative min-w-[240px] max-w-[380px] flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-[17px] w-[17px] -translate-y-1/2" style={{ color: "var(--text-secondary)" }} />
+              <input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search ref, sender, cargo or route  ( / )" aria-label="Search requests"
+                className="h-10 w-full rounded-[6px] pl-[38px] pr-8 text-[14.5px] outline-none"
+                style={{ border: "1px solid var(--input-border)", background: "var(--input-bg)", color: "var(--text-primary)" }} />
+              {search && (
+                <button onClick={() => setSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2" style={{ color: "var(--text-muted)" }} aria-label="Clear search"><X className="h-3.5 w-3.5" /></button>
+              )}
+            </div>
+            <div className="flex items-center gap-2.5">
+              <label className="relative inline-flex">
+                <span className="sr-only">Sort order</span>
+                <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  className="h-10 appearance-none rounded-[6px] pl-3.5 pr-9 text-[14px] font-medium outline-none"
+                  style={{ border: "1px solid var(--input-border)", background: "transparent", color: "var(--text-primary)" }}>
+                  <option value="newest">Sort: Newest first</option>
+                  <option value="oldest">Sort: Oldest first</option>
+                  <option value="priority">Sort: AOG / DGR first</option>
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-[15px] w-[15px] -translate-y-1/2" style={{ color: "var(--text-secondary)" }} />
+              </label>
+              <div role="group" aria-label="View" className="inline-flex overflow-hidden rounded-[6px]" style={{ border: "1px solid var(--input-border)" }}>
+                {([["cards", LayoutGrid, "Cards"], ["table", ListIcon, "List"]] as const).map(([k, Ic, l]) => (
+                  <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
+                    className="flex h-[38px] items-center gap-2 px-3.5 text-[14px]"
+                    style={view === k ? { background: "var(--seg-on-bg)", color: "var(--seg-on-fg)", fontWeight: 600 } : { color: "var(--text-secondary)", fontWeight: 500 }}>
+                    <Ic className="h-4 w-4" />{l}
+                  </button>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((r) => {
-                const f = flagsOf(r)
-                const sea = isSeaOnly(r.modes)
-                return (
-                  <tr
-                    key={r.id}
-                    onClick={() => router.push(`/requests/${r.id}`)}
-                    className={`rq-row ${r.aog ? "rq-aog" : ""}`}
-                    style={{ ["--st" as string]: STATUS_TONE[parseStatus(r.status).stage] ?? "#64748b" }}
-                    title="Click to open the request"
-                  >
-                    <td className="px-3 py-4">
-                      <input
-                        type="checkbox"
-                        aria-label={`Select ${r.senderName}`}
-                        checked={selected.includes(r.id)}
-                        onChange={() => {}}
-                        onClick={(e) => toggle(r.id, e)}
-                        className="h-4 w-4"
-                        style={{ accentColor: "var(--brand-accent)" }}
-                      />
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-4 font-mono text-[13px] font-semibold tabular-nums" style={{ color: "var(--text-primary)" }}>
-                      {r.requestRef ?? (r.id ? `LT-${r.id}` : "")}
-                    </td>
-                    <td className="px-3 py-4">
-                      <p className="flex items-center justify-center gap-1.5 font-medium" style={{ color: "var(--text-primary)" }}>
-                        {r.source === "WhatsApp" ? <MessageCircle className="h-3.5 w-3.5 shrink-0" style={{ color: "#22c55e" }} aria-label="WhatsApp" /> : <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: "#3b82f6" }} aria-label="Email" />}
-                        {r.senderName}
-                      </p>
-                      <p className="mx-auto max-w-[200px] truncate text-xs" style={{ color: "var(--text-secondary)" }}>
-                        {r.source === "WhatsApp" ? r.senderPhone : r.senderEmail}
-                      </p>
-                    </td>
-                    <td className="px-3 py-3">
-                      <div className="mx-auto flex w-fit flex-col items-start gap-0.5 text-left font-medium" style={{ color: "var(--text-primary)" }}>
-                        <span className="flex items-center gap-1.5 whitespace-nowrap">
-                          {sea && <span className="w-7 text-[9.5px] font-bold" style={{ color: "var(--text-muted)" }}>POL</span>}{r.originFlag} {r.originCity}
-                        </span>
-                        <span className="flex items-center gap-1.5 whitespace-nowrap">
-                          {sea && <span className="w-7 text-[9.5px] font-bold" style={{ color: "var(--text-muted)" }}>POD</span>}{r.destinationFlag} {r.destinationCity}
-                          {r.incoterm && <span className="ml-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-bold tracking-wide" style={{ color: "var(--text-muted)", background: "rgb(var(--brand-navy-rgb, 15 23 42) / 0.06)" }}>{r.incoterm}</span>}
-                        </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bulk action bar */}
+          {selected.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[6px] px-4 py-3" style={{ background: "var(--table-header-bg)", border: "1px solid var(--card-border)" }}>
+              <span className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>{selected.length} selected</span>
+              <button onClick={() => setShowRfqModal(true)} disabled={bulkBusy}
+                className="rounded-[6px] px-3.5 py-1.5 text-sm font-semibold transition-colors disabled:opacity-50"
+                style={{ background: "var(--brand-accent)", color: "var(--brand-navy)" }}>
+                Send to Carriers
+              </button>
+              <button onClick={() => bulkUpdateStatus("Closed")} disabled={bulkBusy}
+                className="flex items-center gap-1.5 rounded-[6px] px-3.5 py-1.5 text-sm font-medium transition-colors disabled:opacity-50"
+                style={{ border: "1px solid var(--input-border)", color: "var(--text-primary)" }}>
+                {bulkBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Mark as Closed
+              </button>
+              <button onClick={() => setSelected([])} className="ml-auto text-sm underline underline-offset-[3px]" style={{ color: "var(--text-secondary)" }}>Clear</button>
+            </div>
+          )}
+
+          {/* The requests */}
+          <section id="requests-table" aria-label={`${heading} requests`} className="mt-5 scroll-mt-24">
+            {view === "cards" ? (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+                {filtered.map((r) => {
+                  const flags = flagsFor(r)
+                  const ref = r.requestRef ?? (r.id ? `LT-${r.id}` : "")
+                  return (
+                    <div key={r.id} onClick={() => router.push(`/requests/${r.id}`)} title="Click to open the request"
+                      className="ds-card relative flex cursor-pointer flex-col overflow-hidden transition-colors hover:bg-[var(--hover-bg)]"
+                      style={r.aog || r.dgr ? { background: "var(--alert-tint)" } : undefined}>
+                      <div className="flex items-start gap-3 px-4 pb-3 pt-4" style={{ borderBottom: "1px solid var(--card-border)" }}>
+                        <input type="checkbox" aria-label={`Select ${r.senderName}`} checked={selected.includes(r.id)} onChange={() => {}} onClick={(e) => toggle(r.id, e)}
+                          className="mt-1 h-[18px] w-[18px]" style={{ accentColor: "var(--seg-on-bg)" }} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline gap-2.5"><span className="font-display text-[16px] font-extrabold tabular-nums">{ref}</span><span className="text-[13.5px]" style={{ color: "var(--text-secondary)" }} title={r.receivedExact}>{r.receivedRelative}</span></div>
+                          <div className="mt-1.5 flex min-w-0 items-center gap-2" style={{ color: "var(--text-secondary)" }}>
+                            {r.source === "WhatsApp" ? <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-label="WhatsApp" /> : <Mail className="h-3.5 w-3.5 shrink-0" aria-label="Email" />}
+                            <span className="truncate text-[14.5px]" style={{ color: "var(--text-primary)" }}>{r.senderName}</span>
+                          </div>
+                        </div>
+                        <StatusMark status={r.status} quoteCount={r.activeQuoteCount} outcome={r.outcome ? outcomeLabel(r) : undefined} wonLost={r.outcome} />
                       </div>
-                    </td>
-                    <td className="mx-auto hidden max-w-[200px] px-3 py-4 2xl:table-cell">
-                      <p className="truncate" style={{ color: "var(--text-primary)" }}>{r.cargoType}</p>
-                      {r.equipment && <p className="truncate text-xs" style={{ color: "var(--text-secondary)" }}>{parseArrayField(r.equipment)}</p>}
-                    </td>
-                    <td className="px-3 py-3">
-                      {(() => {
-                        const late = lateMap[String(r.id)]
-                        const lateTxt = late ? (late.lateH < 48 ? `${Math.max(1, Math.floor(late.lateH))}h` : `${Math.floor(late.lateH / 24)}d`) : ""
-                        const flags: { k: string; text: string; critical?: boolean; tone?: string; title?: string; onClick?: () => void }[] = []
-                        if (r.aog) flags.push({ k: "aog", text: "AOG", critical: true })
-                        if (late?.stuck) flags.push({ k: "late", text: `Stuck ${lateTxt}`, critical: true, title: late.title })
-                        if (f.exw) flags.push({ k: "exw", text: "EXW address", critical: true, title: "EXW: pickup address missing" })
-                        if (f.missing > 0) flags.push({ k: "miss", text: `Missing ${f.missing}`, critical: true, title: `Missing: ${r.missingFields.join(", ")}` })
-                        if (late && !late.stuck) flags.push({ k: "late", text: `Overdue ${lateTxt}`, tone: "#d97706", title: late.title })
-                        if (r.dgr) flags.push({ k: "dgr", text: "DGR", tone: "#d97706" })
-                        if (f.urgent) flags.push({ k: "urg", text: "Urgent", tone: "#d97706" })
-                        if ((r.specialRequirements?.length ?? 0) > 0) flags.push({ k: "sp", text: `Special · ${r.specialRequirements.length}`, tone: "#2563eb", title: "Show the special requests", onClick: () => setSpecialFor(r) })
-                        if (f.low) flags.push({ k: "low", text: "Low conf.", title: "The AI was not confident reading this request" })
-                        const cell = (label: string, value: React.ReactNode, pos: string) => (
-                          <div key={label} className={`flex items-center justify-between gap-4 px-3.5 py-2 ${pos}`}>
-                            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>{label}</span>
-                            <span className="flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5 text-right text-[12.5px] font-semibold" style={{ color: "var(--text-primary)" }}>{value}</span>
-                          </div>
-                        )
-                        return (
-                          <div className="mx-auto grid w-full min-w-[420px] max-w-[560px] grid-cols-2 overflow-hidden rounded-2xl" style={{ border: "1px solid var(--card-border)", background: "color-mix(in srgb, var(--card-bg) 55%, transparent)" }}>
-                            {cell("Type", r.shipmentType ? TYPE_LABEL[r.shipmentType] : "—", "")}
-                            {cell("Status", <span className="inline-flex flex-wrap items-center justify-end gap-1"><StatusPill status={r.status} quoteCount={r.activeQuoteCount} />{r.outcome && <span title={r.bookingReference ? `Booking ${r.bookingReference}` : undefined} className="text-[11px] font-bold uppercase" style={{ color: r.outcome === "won" ? "#16a34a" : r.outcome === "lost" ? "#dc2626" : "var(--text-secondary)" }}>{outcomeLabel(r)}</span>}</span>, "border-l [border-color:var(--card-border)]")}
-                            {cell("Received", <span title={r.receivedExact} style={{ color: "var(--text-secondary)" }}>{r.receivedRelative}</span>, "border-t [border-color:var(--card-border)]")}
-                            {cell("Flags", flags.length ? flags.map((fl, i) => {
-                              const st = { color: fl.critical ? "#dc2626" : fl.tone ?? "var(--text-secondary)" }
-                              const sep = i > 0 ? <span key={`${fl.k}-sep`} aria-hidden className="mx-0.5 inline-block h-3 w-px self-center" style={{ background: "var(--card-border)" }} /> : null
-                              return (
-                                <span key={fl.k} className="inline-flex items-center gap-2">
-                                  {sep}
-                                  {fl.onClick
-                                    ? <button type="button" title={fl.title} onClick={(e) => { e.stopPropagation(); fl.onClick!() }} className="underline decoration-dotted underline-offset-2" style={st}>{fl.text}</button>
-                                    : <span title={fl.title} style={st}>{fl.text}</span>}
-                                </span>
-                              )
-                            }) : <span style={{ color: "var(--text-muted)" }}>None</span>, "border-l border-t [border-color:var(--card-border)]")}
-                          </div>
-                        )
-                      })()}
-                    </td>
-                    <td className="px-3 py-4" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex flex-col items-center justify-center gap-1.5">
-                        <button
-                          onClick={() => setActive(r)}
-                          title="Quick preview"
-                          aria-label={`Quick preview of ${r.requestRef ?? r.senderName}`}
-                          className="rq-preview inline-flex h-8 w-8 items-center justify-center rounded-lg text-white shadow-sm"
-                          style={{ background: "var(--brand-accent)" }}
-                        >
-                          <Eye className="h-4 w-4" />
+                      <div className="flex flex-1 flex-col gap-3 px-4 py-3.5">
+                        <RouteLine origin={r.originCity} originFlag={r.originFlag} destination={r.destinationCity} destinationFlag={r.destinationFlag} />
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px]" style={{ color: "var(--text-secondary)" }}>
+                          <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{r.shipmentType ? TYPE_LABEL[r.shipmentType] : "—"}</span>
+                          {r.incoterm && <span className="lt-caps rounded-[3px] px-[7px] py-0.5 text-[12.5px]" style={{ background: "var(--table-header-bg)" }}>{r.incoterm}</span>}
+                          <span className="truncate">{r.cargoType}{r.equipment ? ` · ${parseArrayField(r.equipment)}` : ""}</span>
+                        </div>
+                        <FlagList items={flags} inline />
+                      </div>
+                      <div className="flex items-center gap-2 px-4 py-3" style={{ borderTop: "1px solid var(--card-border)" }} onClick={(e) => e.stopPropagation()}>
+                        <button onClick={() => setActive(r)} title="Quick preview" aria-label={`Quick preview of ${ref || r.senderName}`}
+                          className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-[6px] text-[14px] font-semibold" style={{ background: "var(--seg-on-bg)", color: "var(--seg-on-fg)" }}>
+                          <Eye className="h-4 w-4" /> Preview
                         </button>
-                        <a
-                          href={`/requests/${r.id}`}
-                          target="_blank"
-                          rel="noopener"
-                          title="Open full page in a new tab"
-                          aria-label="Open full page in a new tab"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg"
-                          style={{ border: "1px solid var(--card-border)", color: "var(--text-secondary)", background: "var(--card-bg)" }}
-                        >
+                        <a href={`/requests/${r.id}`} target="_blank" rel="noopener" title="Open full page in a new tab" aria-label="Open full page in a new tab"
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px]" style={{ border: "1px solid var(--input-border)", color: "var(--text-primary)" }}>
                           <ExternalLink className="h-4 w-4" />
                         </a>
                       </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-          <p className="px-5 py-3 text-left text-[13px]" style={{ color: "var(--text-muted)", borderTop: "1px solid var(--divider)" }}>{filtered.length} rows</p>
-        </div>
-        )}
-
-        {filtered.length === 0 && (
-          <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-            <FileText className="h-9 w-9" style={{ color: "var(--card-border)" }} />
-            <p className="text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
-              {requests.length === 0
-                ? "No requests yet — send a test email to see one appear here."
-                : "No requests match your filters."}
-            </p>
-            {hasActiveFilters && (
-              <button
-                onClick={clearFilters}
-                className="text-sm font-medium"
-                style={{ color: "var(--brand-accent)" }}
-              >
-                Clear filters
-              </button>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <div role="table" aria-label="Requests" className="min-w-[860px]">
+                  <div role="row" className={`${LIST_COLS} h-11`} style={{ borderBottom: "2px solid var(--text-primary)" }}>
+                    <span role="columnheader"><input type="checkbox" aria-label="Select all" checked={filtered.length > 0 && selected.length === filtered.length} onChange={toggleAll} className="h-[18px] w-[18px]" style={{ accentColor: "var(--seg-on-bg)" }} /></span>
+                    {["REQUEST", "ROUTE", "TYPE", "STATUS", "FLAGS"].map((h) => <span key={h} role="columnheader" className="lt-caps text-[13px]" style={{ color: "var(--text-secondary)" }}>{h}</span>)}
+                    <span role="columnheader" className="sr-only">Open</span>
+                  </div>
+                  {filtered.map((r) => {
+                    const ref = r.requestRef ?? (r.id ? `LT-${r.id}` : "")
+                    return (
+                      <div key={r.id} role="row" onClick={() => router.push(`/requests/${r.id}`)} title="Click to open the request"
+                        className={`${LIST_COLS} min-h-[92px] cursor-pointer py-3.5 transition-colors hover:bg-[var(--hover-bg)]`}
+                        style={{ borderBottom: "1px solid var(--divider)", ...(r.aog || r.dgr ? { background: "var(--alert-tint)" } : {}) }}>
+                        <span role="cell" onClick={(e) => e.stopPropagation()}>
+                          <input type="checkbox" aria-label={`Select ${r.senderName}`} checked={selected.includes(r.id)} onChange={() => {}} onClick={(e) => toggle(r.id, e)} className="h-[18px] w-[18px]" style={{ accentColor: "var(--seg-on-bg)" }} />
+                        </span>
+                        <div role="cell" className="flex min-w-0 flex-col gap-2">
+                          <div className="flex items-baseline gap-2.5"><span className="font-display text-[16px] font-extrabold tabular-nums">{ref}</span><span className="text-[13.5px]" style={{ color: "var(--text-secondary)" }} title={r.receivedExact}>{r.receivedRelative}</span></div>
+                          <div className="flex min-w-0 items-center gap-2" style={{ color: "var(--text-secondary)" }}>
+                            {r.source === "WhatsApp" ? <MessageCircle className="h-[15px] w-[15px] shrink-0" aria-label="WhatsApp" /> : <Mail className="h-[15px] w-[15px] shrink-0" aria-label="Email" />}
+                            <span className="truncate text-[14.5px]" style={{ color: "var(--text-primary)" }}>{r.source === "WhatsApp" ? (r.senderPhone || r.senderName) : (r.senderEmail || r.senderName)}</span>
+                          </div>
+                        </div>
+                        <div role="cell" className="min-w-0"><RouteLine stacked origin={r.originCity} originFlag={r.originFlag} destination={r.destinationCity} destinationFlag={r.destinationFlag} /></div>
+                        <div role="cell" className="flex flex-col items-start gap-2">
+                          <span className="text-[15px] font-semibold">{r.shipmentType ? TYPE_LABEL[r.shipmentType] : "—"}</span>
+                          {r.incoterm && <span className="lt-caps rounded-[3px] px-[7px] py-0.5 text-[12.5px]" style={{ background: "var(--table-header-bg)" }}>{r.incoterm}</span>}
+                        </div>
+                        <div role="cell" className="flex flex-col items-start gap-1.5">
+                          <StatusMark status={r.status} quoteCount={r.activeQuoteCount} outcome={r.outcome ? outcomeLabel(r) : undefined} wonLost={r.outcome} />
+                          {(() => {
+                            const l = lateMap[String(r.id)]
+                            if (!l) return null
+                            const t = l.lateH < 48 ? `${Math.max(1, Math.floor(l.lateH))}h` : `${Math.floor(l.lateH / 24)}d`
+                            return <span title={l.title} className="text-[13.5px] font-semibold" style={{ color: l.stuck ? "var(--alert)" : "#b45309" }}>{l.stuck ? "Stuck" : "Overdue"} {t}</span>
+                          })()}
+                        </div>
+                        <div role="cell"><FlagList items={flagsFor(r).filter((x) => x.k !== "late")} /></div>
+                        <div role="cell" className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                          <button onClick={() => setActive(r)} title="Quick preview" aria-label={`Quick preview of ${ref || r.senderName}`}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-[6px]" style={{ background: "var(--seg-on-bg)", color: "var(--seg-on-fg)" }}>
+                            <Eye className="h-[18px] w-[18px]" />
+                          </button>
+                          <a href={`/requests/${r.id}`} target="_blank" rel="noopener" title="Open full page in a new tab" aria-label="Open full page in a new tab"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-[6px]" style={{ border: "1px solid var(--input-border)", color: "var(--text-primary)" }}>
+                            <ExternalLink className="h-[17px] w-[17px]" />
+                          </a>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
             )}
-          </div>
-        )}
 
-        {filtered.length > 0 && (
-          <div
-            className="flex items-center justify-between px-4 py-3 text-sm"
-            style={{ borderTop: "1px solid var(--divider)", color: "var(--text-muted)" }}
-          >
-            <span>Showing {filtered.length} of {requests.length} requests</span>
-          </div>
-        )}
+            {filtered.length === 0 && (
+              <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+                <FileText className="h-9 w-9" style={{ color: "var(--card-border)" }} />
+                <p className="text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
+                  {requests.length === 0 ? "No requests yet — send a test email to see one appear here." : "No requests match your filters."}
+                </p>
+                {hasActiveFilters && <button onClick={clearFilters} className="text-sm font-medium underline underline-offset-[3px]" style={{ color: "var(--text-primary)" }}>Reset filters</button>}
+              </div>
+            )}
+
+            {filtered.length > 0 && (
+              <div className="flex items-center justify-between px-2.5 py-3.5 text-sm" style={{ color: "var(--text-secondary)" }}>
+                <span>Showing {filtered.length} of {requests.length} requests</span>
+              </div>
+            )}
+
+            <button type="button" onClick={() => { setDropOpen(true); setManualSignal((n) => n + 1) }}
+              className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-[6px] px-5 py-5 text-[14.5px]"
+              style={{ border: "1.5px dashed var(--input-border)", color: "var(--text-secondary)" }}>
+              <Inbox className="h-[18px] w-[18px]" />Drop an email anywhere on this page to start a request
+            </button>
+          </section>
+        </div>
       </div>
 
       {showRfqModal && selected.length > 0 && (

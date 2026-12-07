@@ -7,7 +7,7 @@ import { Suspense, useEffect, useRef, useState } from "react"
 import { ThemeToggle } from "@/components/portal/theme-toggle"
 import { useBranding } from "@/lib/use-branding"
 import { NotificationBell } from "@/components/portal/notification-bell"
-import { PortalNav } from "@/components/portal/portal-nav"
+import { PortalNav, SUBBAR_HEIGHT } from "@/components/portal/portal-nav"
 import { HOME_HREF } from "@/lib/portal-nav"
 
 function initials(name: string): string {
@@ -67,96 +67,60 @@ export function PortalTopbar() {
 
   return (
     <>
-      <header
-        className="sticky top-0 z-40 grid h-[68px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:grid-cols-[1fr_auto_1fr] md:px-7"
-        style={{
-          background: "linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 60%, var(--brand-navy-light) 100%)",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
-          fontFamily: "var(--font-sans), system-ui, sans-serif",
-          boxShadow: "0 2px 14px rgba(15,30,54,0.38)",
-        }}
-      >
-        {/* Home button + name (left) */}
-        <Link
-          href={HOME_HREF}
-          onClick={() => { try { sessionStorage.removeItem("portal_nav_pin") } catch { /* */ } }}
-          aria-label="Home"
-          title="Home"
-          className="group flex min-w-0 shrink-0 items-center gap-3 select-none justify-self-start"
-        >
-          {branding.logo && (
-            <span className="flex h-10 shrink-0 items-center rounded-xl bg-white px-2.5">
-              <img src={branding.logo} alt={branding.displayName || ""} className="max-h-7 max-w-[120px] object-contain" />
-            </span>
-          )}
-          <span className="flex sm:hidden"><img src="/logistricks-mark-v4.svg" alt="Logistricks" style={{ display: "block", height: 34, width: "auto" }} /></span>
-          <span className="hidden min-w-0 flex-col sm:flex">
-            <img src="/logistricks-wordmark-dark-v5.svg" alt="Logistricks" style={{ display: "block", height: 30, width: "auto" }} />
+      <header className="sticky top-0 z-40" style={{ background: "var(--ink-shell)", color: "#eef3fa", fontFamily: "var(--font-sans), system-ui, sans-serif" }}>
+        <div className="mx-auto grid h-[68px] max-w-[1304px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:grid-cols-[1fr_auto_1fr] md:px-8">
+          {/* Logo + client name (left) */}
+          <Link
+            href={HOME_HREF}
+            onClick={() => { try { sessionStorage.removeItem("portal_nav_pin") } catch { /* */ } }}
+            aria-label="Home"
+            title="Home"
+            className="flex min-w-0 shrink-0 items-center gap-3.5 select-none justify-self-start"
+          >
+            {branding.logo && (
+              <span className="flex h-9 shrink-0 items-center rounded-[5px] bg-white px-2.5">
+                <img src={branding.logo} alt={branding.displayName || ""} className="max-h-6 max-w-[120px] object-contain" />
+              </span>
+            )}
+            <span className="flex sm:hidden"><img src="/logistricks-mark-v4.svg" alt="Logistricks" style={{ display: "block", height: 34, width: "auto" }} /></span>
+            <img className="hidden sm:block" src="/logistricks-wordmark-dark-v5.svg" alt="Logistricks" style={{ height: 30, width: "auto" }} />
             {branding.displayName && (
-              <span className="mt-1.5 max-w-[220px] truncate text-[11.5px] font-medium leading-none tracking-[0.04em]" style={{ color: "rgba(255,255,255,0.62)" }}>
+              <span className="lt-caps hidden max-w-[180px] truncate rounded-[3px] px-[7px] py-0.5 text-[12.5px] sm:inline" style={{ color: "#9fb2cc", border: "1px solid #3a5073" }}>
                 {branding.displayName}
               </span>
             )}
-          </span>
-        </Link>
-
-        <Suspense fallback={<div className="flex-1" />}>
-          <PortalNav counts={{ pending: pendingCount, unlinked: unlinkedCount, approvals: approvalCount }} onPinned={setPinned} />
-        </Suspense>
-
-        {/* Right actions */}
-        <div className="flex shrink-0 items-center gap-2 justify-self-end">
-          <Link href="/tasks" className="flex h-10 items-center gap-2 rounded-full px-3 text-[14px] font-bold sm:px-4 transition-colors"
-            style={{ background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.18)", color: "#fff" }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.16)")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.10)")}>
-            <ListChecks className="h-4 w-4 sm:hidden" aria-hidden />
-            <span className="max-sm:sr-only">Tasks</span>
-            {taskCount.actionable > 0 && (
-              <span className="min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[11.5px] font-extrabold"
-                style={taskCount.overdue > 0 ? { background: "#ef4444", color: "#fff" } : { background: "var(--brand-accent)", color: "var(--brand-navy)" }}>
-                {taskCount.overdue > 0 ? taskCount.overdue : taskCount.actionable}
-              </span>
-            )}
           </Link>
-          <ThemeToggle />
-          <NotificationBell />
-          <div className="flex items-center gap-1.5 pl-1">
-            <button
-              onClick={handleLogout}
-              title={`${displayName} — Log out`}
-              className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold transition-colors"
-              style={{ background: "var(--brand-accent)", color: "var(--brand-navy)", fontFamily: "var(--font-sans), system-ui, sans-serif" }}
-              
-            >
-              {avatarInitials}
+
+          <Suspense fallback={<div className="flex-1" />}>
+            <PortalNav counts={{ pending: pendingCount, unlinked: unlinkedCount, approvals: approvalCount }} onPinned={setPinned} />
+          </Suspense>
+
+          {/* Right tools: plain, no pills */}
+          <div className="flex shrink-0 items-center gap-1.5 justify-self-end">
+            <Link href="/tasks" className="flex h-9 items-center gap-[9px] rounded-[6px] px-2.5 text-[15px] font-medium transition-colors hover:bg-white/10" style={{ color: "#eef3fa" }}>
+              <ListChecks className="h-[18px] w-[18px] sm:hidden" aria-hidden />
+              <span className="max-sm:sr-only">Tasks</span>
+              {taskCount.actionable > 0 && (
+                <span className="rounded-[3px] px-1.5 text-[12.5px] font-semibold tabular-nums" style={{ background: taskCount.overdue > 0 ? "var(--alert-bright)" : "#3a5073", color: "#fff", lineHeight: "18px" }}>
+                  {taskCount.overdue > 0 ? taskCount.overdue : taskCount.actionable}
+                </span>
+              )}
+            </Link>
+            <ThemeToggle />
+            <NotificationBell />
+            <span aria-hidden className="mx-1.5 hidden h-[22px] w-px sm:block" style={{ background: "#2c4166" }} />
+            <button onClick={handleLogout} title={`${displayName} — Log out`} className="flex h-11 items-center gap-2.5 rounded-[6px] pl-1.5 pr-2 transition-colors hover:bg-white/10">
+              <span className="font-display flex h-8 w-8 items-center justify-center rounded-[5px] text-[13px] font-bold text-white" style={{ background: "var(--brand-navy-light)" }}>{avatarInitials}</span>
+              {displayName && <span className="hidden text-[15px] font-medium lg:block">{displayName}</span>}
             </button>
-            {displayName && (
-              <span className="hidden text-[13px] font-semibold text-[#e2e8f0] lg:block" style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}>
-                {displayName}
-              </span>
-            )}
-            <button
-              onClick={handleLogout}
-              aria-label="Log out"
-              className="hidden sm:flex h-7 w-7 items-center justify-center rounded-md transition-colors"
-              style={{ color: "rgba(255,255,255,0.4)" }}
-              onMouseEnter={(e) => {
-                ;(e.currentTarget as HTMLButtonElement).style.color = "#f87171"
-                ;(e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.06)"
-              }}
-              onMouseLeave={(e) => {
-                ;(e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.4)"
-                ;(e.currentTarget as HTMLButtonElement).style.background = "transparent"
-              }}
-            >
-              <LogOut className="h-3.5 w-3.5" />
+            <button onClick={handleLogout} aria-label="Sign out" className="hidden h-9 w-9 items-center justify-center rounded-[6px] transition-colors hover:bg-white/10 sm:flex" style={{ color: "#9fb2cc" }}>
+              <LogOut className="h-[18px] w-[18px]" />
             </button>
           </div>
         </div>
       </header>
       {/* keeps page content below the sub bar while a page is pinned */}
-      <div aria-hidden style={{ height: pinned ? 54 : 0, transition: "height .16s ease" }} />
+      <div aria-hidden style={{ height: pinned ? SUBBAR_HEIGHT : 0, transition: "height .16s ease" }} />
     </>
   )
 }
