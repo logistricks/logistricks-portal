@@ -417,6 +417,7 @@ export default function RequestsPage() {
     <div className="portal-page pb-4">
       <PageBand
         title="Requests"
+        summary={<>{requests.length} requests · {needAttention} need attention{overdueCount > 0 ? ` · ${overdueCount} overdue` : ""} · {sortLabel}</>}
         extra={
           <BandLink onClick={() => load()} title={lastUpdated ? `Last synced ${lastUpdated.toLocaleTimeString()}` : "Refresh"}>
             <RefreshCw className="h-3.5 w-3.5" />Refresh
@@ -472,7 +473,7 @@ export default function RequestsPage() {
           <div className="flex flex-wrap items-end justify-between gap-3.5">
             <div>
               <h2 className="m-0 text-[30px] font-extrabold leading-[1.1]" style={{ color: "var(--text-primary)" }}>{heading}</h2>
-              <div className="mt-1.5 text-[14.5px]" style={{ color: "var(--text-secondary)" }}>{filtered.length} request{filtered.length === 1 ? "" : "s"} · {needAttention} need attention{overdueCount > 0 ? ` · ${overdueCount} overdue` : ""} · {sortLabel}</div>
+              <div className="mt-1.5 text-[14.5px]" style={{ color: "var(--text-secondary)" }}>{filtered.length} shown</div>
             </div>
             <div className="flex items-center gap-2.5">
               <IntakeLogButton />

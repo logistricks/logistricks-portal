@@ -3,11 +3,13 @@
 import { Check, ChevronDown } from "lucide-react"
 import type { ReactNode } from "react"
 
-/** Stowage "bay plan": a faint grid of container blocks. The one texture on every navy band. */
+/** Container-wall lining: smooth corrugation with a lit crest and a shaded valley, plus a soft top-light. The one texture on every navy band. */
 export const BAND_BG = {
-  backgroundColor: "color-mix(in srgb, var(--brand-navy) 95.5%, #fff)",
-  backgroundImage: "linear-gradient(90deg, var(--brand-navy) 3px, transparent 3px), linear-gradient(0deg, var(--brand-navy) 3px, transparent 3px)",
-  backgroundSize: "34px 16px",
+  backgroundColor: "var(--brand-navy)",
+  backgroundImage: [
+    "linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 38%, rgba(0,0,0,.30) 100%)",
+    "repeating-linear-gradient(90deg, rgba(0,0,0,.34) 0px, rgba(255,255,255,.03) 5px, rgba(255,255,255,.11) 9px, rgba(255,255,255,.03) 13px, rgba(0,0,0,.34) 18px)",
+  ].join(", "),
 } as const
 
 /**

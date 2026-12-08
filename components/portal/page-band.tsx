@@ -11,12 +11,13 @@ import { BAND_BG } from "@/components/portal/page-hero"
  */
 export type BandStat = { n: ReactNode; label: string; href?: string; alert?: boolean }
 
-export function PageBand({ title, extra, stats, className = "" }: { title: ReactNode; extra?: ReactNode; stats?: BandStat[]; className?: string }) {
+export function PageBand({ title, extra, summary, stats, className = "" }: { title: ReactNode; extra?: ReactNode; summary?: ReactNode; stats?: BandStat[]; className?: string }) {
   return (
     <section className={`band-full ${className}`} style={{ ...BAND_BG, borderTop: "1px solid #213656" }}>
       <div className="flex flex-wrap items-end justify-between gap-x-7 gap-y-6 py-8 sm:pb-[38px] sm:pt-10">
         <div className="min-w-0">
           <h1 className="m-0 text-[40px] font-extrabold leading-[1.04] tracking-[-0.015em] text-white sm:text-[54px]" style={{ fontStretch: "112%" }}>{title}</h1>
+          {summary && <div className="mt-3.5 text-[20px] font-semibold leading-snug text-white sm:text-[28px]" style={{ fontStretch: "100%" }}>{summary}</div>}
           {extra && <div className="mt-3.5 text-[14.5px]" style={{ color: "#b4c3d8" }}>{extra}</div>}
         </div>
         {stats && stats.length > 0 && (
