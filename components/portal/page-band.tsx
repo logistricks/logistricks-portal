@@ -13,7 +13,7 @@ export type BandStat = { n: ReactNode; label: string; href?: string; alert?: boo
 
 export function PageBand({ title, extra, summary, stats, className = "" }: { title: ReactNode; extra?: ReactNode; summary?: ReactNode; stats?: BandStat[]; className?: string }) {
   return (
-    <section className={`band-full ${className}`} style={{ ...BAND_BG, borderTop: "1px solid #213656" }}>
+    <section className={`band-full band-cargo ${className}`} style={BAND_BG}>
       <div className="flex flex-wrap items-end justify-between gap-x-7 gap-y-6 py-8 sm:pb-[38px] sm:pt-10">
         <div className="min-w-0">
           <h1 className="m-0 text-[40px] font-extrabold leading-[1.04] tracking-[-0.015em] text-white sm:text-[54px]" style={{ fontStretch: "112%" }}>{title}</h1>

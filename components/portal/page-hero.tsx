@@ -3,12 +3,12 @@
 import { Check, ChevronDown } from "lucide-react"
 import type { ReactNode } from "react"
 
-/** Container-wall lining: smooth corrugation with a lit crest and a shaded valley, plus a soft top-light. The one texture on every navy band. */
+/** Container-wall ribs with a soft top light. The one texture on every navy band; the rails, edge fade, route line and vents come from .band-cargo. */
 export const BAND_BG = {
   backgroundColor: "var(--brand-navy)",
   backgroundImage: [
-    "linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 38%, rgba(0,0,0,.30) 100%)",
-    "repeating-linear-gradient(90deg, rgba(0,0,0,.34) 0px, rgba(255,255,255,.03) 5px, rgba(255,255,255,.11) 9px, rgba(255,255,255,.03) 13px, rgba(0,0,0,.34) 18px)",
+    "linear-gradient(180deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,.14) 100%)",
+    "repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0px, rgba(255,255,255,.05) 3px, rgba(0,0,0,.2) 3px, rgba(0,0,0,.2) 6px)",
   ].join(", "),
 } as const
 
@@ -38,7 +38,7 @@ export function PageHero({ eyebrow, title, chips, aside, floatAside, actions, le
   if (left || right) {
     return (
       <section
-        className="relative mb-5 overflow-hidden rounded-[6px] px-6 py-4 sm:px-8"
+        className="band-cargo relative mb-5 overflow-hidden rounded-[6px] px-6 py-4 sm:px-8"
         style={{
           ...BAND_BG,
         }}
@@ -69,7 +69,7 @@ export function PageHero({ eyebrow, title, chips, aside, floatAside, actions, le
   }
   return (
     <section
-      className="relative mb-5 overflow-hidden rounded-[6px] px-6 py-5 sm:px-9 sm:py-6"
+      className="band-cargo relative mb-5 overflow-hidden rounded-[6px] px-6 py-5 sm:px-9 sm:py-6"
       style={{
         ...BAND_BG,
       }}

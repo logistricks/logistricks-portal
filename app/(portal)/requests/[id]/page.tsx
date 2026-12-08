@@ -490,7 +490,8 @@ export default function RequestDetailPage() {
     <div className="portal-page flex flex-col" style={{ minHeight: "calc(100vh - 68px)" }}>
 
       {/* ── Request band: route readout | reference and sender | facts ledger ── */}
-      <section className="band-full" style={{ ...BAND_BG, borderTop: "1px solid #213656" }}>
+      <section className="band-full band-cargo" style={BAND_BG}>
+        <span aria-hidden className="band-stencil">{request.requestRef ?? (request.id ? `LT-${request.id}` : "")}</span>
         <div className="grid grid-cols-1 items-center gap-x-11 gap-y-7 py-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.05fr)] lg:py-[38px]">
           {/* route readout */}
           <div className="flex items-start gap-5">
