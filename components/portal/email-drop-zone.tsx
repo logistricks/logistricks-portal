@@ -332,7 +332,7 @@ export function EmailDropZone({ kind, freightRequestId, options, onDone, onReply
       )}
       {!staged && (
         <div
-          className={`relative flex items-center rounded-[18px] border-2 border-dashed transition-all ${slim ? "flex-row flex-wrap justify-center gap-x-8 gap-y-2 px-5 py-3 text-center" : `flex-col justify-center gap-2 text-center ${compact ? "px-4 py-4" : "px-6 py-6"}`}`}
+          className={`relative flex items-center rounded-[6px] border border-solid transition-all ${slim ? "flex-row flex-wrap justify-center gap-x-8 gap-y-2 px-5 py-3 text-center" : `flex-col justify-center gap-2 text-center ${compact ? "px-4 py-4" : "px-6 py-6"}`}`}
           style={{
             borderColor: "var(--brand-accent)",
             background: over ? "rgb(var(--brand-accent-rgb) / 0.16)" : "rgb(var(--brand-accent-rgb) / 0.07)",

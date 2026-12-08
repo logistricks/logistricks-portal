@@ -1,6 +1,7 @@
 "use client"
 
 import { BandLink, PageBand } from "@/components/portal/page-band"
+import { CountryTag } from "@/components/portal/country-tag"
 import { TYPE_LABEL } from "@/lib/shipment-types"
 import { EmailDropZone } from "@/components/portal/email-drop-zone"
 import { IntakeLogButton } from "@/components/portal/intake-log-button"
@@ -71,7 +72,7 @@ function StatusMark({ status, quoteCount, outcome, wonLost }: { status: RequestS
 function RouteLine({ origin, originFlag, destination, destinationFlag }: { origin: string; originFlag?: string; destination: string; destinationFlag?: string; stacked?: boolean }) {
   const line = (flag: string | undefined, name: string) => (
     <div className="flex h-4 min-w-0 items-center gap-2">
-      {flag && <span aria-hidden className="shrink-0 text-[15px] leading-none">{flag}</span>}
+      <CountryTag flag={flag} />
       <span className="truncate text-[15px] font-semibold leading-none" title={name}>{name}</span>
     </div>
   )
@@ -407,7 +408,7 @@ export default function RequestsPage() {
   )
   const railGroup = (title: string, children: React.ReactNode, first?: boolean) => (
     <div className={first ? "" : "mt-7"}>
-      <div className="lt-caps mb-2 pb-2.5 text-[13px]" style={{ color: "var(--text-secondary)", borderBottom: "1px solid var(--card-border)" }}>{title}</div>
+      <div className="mb-2 pb-2.5 text-[14.5px] font-semibold" style={{ color: "var(--text-primary)", borderBottom: "1px solid var(--card-border)" }}>{title}</div>
       {children}
     </div>
   )
@@ -421,11 +422,6 @@ export default function RequestsPage() {
             <RefreshCw className="h-3.5 w-3.5" />Refresh
           </BandLink>
         }
-        stats={[
-          { n: requests.length, label: "TOTAL" },
-          { n: needAttention, label: "NEED ATTENTION" },
-          ...(overdueCount > 0 ? [{ n: overdueCount, label: "OVERDUE" }] : []),
-        ]}
       />
 
       <div className="grid grid-cols-1 gap-x-11 pt-8 lg:grid-cols-[224px_minmax(0,1fr)]">
@@ -439,31 +435,31 @@ export default function RequestsPage() {
             <ChevronDown className="h-4 w-4 transition-transform" style={{ transform: filtersOpen ? "rotate(180deg)" : "none" }} />
           </button>
           <div className={`${filtersOpen ? "block" : "hidden"} mb-6 lg:mb-0 lg:block`}>
-            {railGroup("STATUS", <div className="space-y-px">
+            {railGroup("Status", <div className="space-y-px">
               {railBtn("All", stages.length === 0 && results.length === 0, showAll, requests.length)}
               {STAGES.map((st) => <div key={st}>{railBtn(stageName(st), stages.includes(st), () => flipStage(st), stageCounts[st] ?? 0)}</div>)}
             </div>, true)}
-            {stages.includes("Approved") && railGroup("APPROVED", <>
+            {stages.includes("Approved") && railGroup("Approved", <>
               {railCheck("To carrier", targets.includes("Carrier"), () => flip(setTargets, "Carrier"))}
               {railCheck("Reply", targets.includes("Reply"), () => flip(setTargets, "Reply"))}
               {railCheck("Pending send", deliveries.includes("Pending send"), () => flip(setDeliveries, "Pending send"))}
               {railCheck("Sent", deliveries.includes("Sent"), () => flip(setDeliveries, "Sent"))}
             </>)}
-            {railGroup("RESULT", <>
+            {railGroup("Result", <>
               {railCheck("Won", results.includes("won"), () => { flip(setResults, "won"); setStages([]) }, requests.filter((r) => r.outcome === "won").length)}
               {railCheck("Lost", results.includes("lost"), () => { flip(setResults, "lost"); setStages([]) }, requests.filter((r) => r.outcome === "lost").length)}
             </>)}
-            {railGroup("SOURCE", <>
+            {railGroup("Source", <>
               {railCheck(<span className="flex items-center gap-2"><Mail className="h-3.5 w-3.5" />Email</span>, sources.includes("Email"), () => flip(setSources, "Email"))}
               {railCheck(<span className="flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</span>, sources.includes("WhatsApp"), () => flip(setSources, "WhatsApp"))}
             </>)}
-            {railGroup("FLAGS", <>
+            {railGroup("Flags", <>
               {railCheck("Needs attention", onlyFlagged, () => setOnlyFlagged((v) => !v), needAttention)}
               {railCheck("Overdue", onlyOverdue, () => setOnlyOverdue((v) => !v), overdueCount)}
             </>)}
-            {homeCodes.length > 0 && railGroup("DIRECTION",
+            {homeCodes.length > 0 && railGroup("Direction",
               (["Export", "Import", "Cross-trade"] as const).map((d) => <div key={d}>{railCheck(d, directions.includes(d), () => flip(setDirections, d), requests.filter((r) => geoOf(r).direction === d).length)}</div>))}
-            {regionOptions.length > 0 && railGroup("REGION",
+            {regionOptions.length > 0 && railGroup("Region",
               regionOptions.map((g) => <div key={g}>{railCheck(g, regions.includes(g), () => flip(setRegions, g), requests.filter((r) => geoOf(r).regions.includes(g)).length)}</div>))}
             {hasActiveFilters && (
               <button type="button" onClick={clearFilters} className="mt-5 text-[14px] underline underline-offset-[3px]" style={{ color: "var(--text-secondary)" }}>Reset filters</button>
@@ -476,7 +472,7 @@ export default function RequestsPage() {
           <div className="flex flex-wrap items-end justify-between gap-3.5">
             <div>
               <h2 className="m-0 text-[30px] font-extrabold leading-[1.1]" style={{ color: "var(--text-primary)" }}>{heading}</h2>
-              <div className="mt-1.5 text-[14.5px]" style={{ color: "var(--text-secondary)" }}>{filtered.length} request{filtered.length === 1 ? "" : "s"}, {sortLabel}</div>
+              <div className="mt-1.5 text-[14.5px]" style={{ color: "var(--text-secondary)" }}>{filtered.length} request{filtered.length === 1 ? "" : "s"} · {needAttention} need attention{overdueCount > 0 ? ` · ${overdueCount} overdue` : ""} · {sortLabel}</div>
             </div>
             <div className="flex items-center gap-2.5">
               <IntakeLogButton />
@@ -564,7 +560,7 @@ export default function RequestsPage() {
                   return (
                     <div key={r.id} onClick={() => router.push(`/requests/${r.id}`)} title="Click to open the request"
                       className="ds-card relative flex cursor-pointer flex-col overflow-hidden transition-colors hover:bg-[var(--hover-bg)]"
-                      style={r.aog || r.dgr ? { background: "var(--alert-tint)" } : undefined}>
+                      style={r.aog || r.dgr ? { boxShadow: "inset 3px 0 0 var(--alert)" } : undefined}>
                       <div className="flex items-start gap-3 px-4 pb-3 pt-4" style={{ borderBottom: "1px solid var(--card-border)" }}>
                         <input type="checkbox" aria-label={`Select ${r.senderName}`} checked={selected.includes(r.id)} onChange={() => {}} onClick={(e) => toggle(r.id, e)}
                           className="mt-1 h-[18px] w-[18px]" style={{ accentColor: "var(--seg-on-bg)" }} />
@@ -613,7 +609,7 @@ export default function RequestsPage() {
                     return (
                       <div key={r.id} role="row" onClick={() => router.push(`/requests/${r.id}`)} title="Click to open the request"
                         className={`${LIST_COLS} min-h-[92px] cursor-pointer py-3.5 transition-colors hover:bg-[var(--hover-bg)]`}
-                        style={{ borderBottom: "1px solid var(--divider)", ...(r.aog || r.dgr ? { background: "var(--alert-tint)" } : {}) }}>
+                        style={{ borderBottom: "1px solid var(--divider)", ...(r.aog || r.dgr ? { boxShadow: "inset 3px 0 0 var(--alert)" } : {}) }}>
                         <span role="cell" onClick={(e) => e.stopPropagation()}>
                           <input type="checkbox" aria-label={`Select ${r.senderName}`} checked={selected.includes(r.id)} onChange={() => {}} onClick={(e) => toggle(r.id, e)} className="h-[18px] w-[18px]" style={{ accentColor: "var(--seg-on-bg)" }} />
                         </span>
@@ -674,7 +670,7 @@ export default function RequestsPage() {
 
             <button type="button" onClick={() => { setDropOpen(true); setManualSignal((n) => n + 1) }}
               className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-[6px] px-5 py-5 text-[14.5px]"
-              style={{ border: "1.5px dashed var(--input-border)", color: "var(--text-secondary)" }}>
+              style={{ border: "1px solid var(--input-border)", color: "var(--text-secondary)" }}>
               <Inbox className="h-[18px] w-[18px]" />Drop an email anywhere on this page to start a request
             </button>
           </section>

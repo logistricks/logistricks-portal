@@ -92,28 +92,28 @@
   --brand-accent-ring: rgb(var(--brand-accent-rgb) / 0.18);
 
   /* ── Alias / surface tokens for pages that use them ── */
-  --surface:     #fbfaf7;
-  --surface-2:   #f4f2ec;
-  --surface-3:   #ece9e1;
-  --surface-4:   #e2ded3;
+  --surface:     #ffffff;
+  --surface-2:   #f4f6f9;
+  --surface-3:   #e9edf3;
+  --surface-4:   #dde3ec;
   --accent:      var(--brand-accent);
-  --modal-bg:    #fbfaf7;
+  --modal-bg:    #ffffff;
   --toggle-off:  #cbd5e1;
 
 
   /* ── Page / card design tokens (light mode) ── */
-  --page-bg:           #f2f0eb;
-  --card-bg:           #fbfaf7;
-  --card-border:       #d3cec2;
+  --page-bg:           #eceff4;
+  --card-bg:           #ffffff;
+  --card-border:       #cfd6e1;
   --card-shadow:       none;
   --text-primary:      #0f1e36;
   --text-secondary:    #566075;
   --text-muted:        #6a7388;
-  --divider:           #e3dfd5;
-  --table-header-bg:   #efece4;
-  --input-bg:          #fbfaf7;
-  --input-border:      #b9b3a5;
-  --hover-bg:          #f2efe7;
+  --divider:           #e2e7ef;
+  --table-header-bg:   #eef1f6;
+  --input-bg:          #ffffff;
+  --input-border:      #b4bdcc;
+  --hover-bg:          #f1f4f9;
   --seg-on-bg:         var(--brand-navy);
   --seg-on-fg:         #ffffff;
   --alert:             #b3262b;

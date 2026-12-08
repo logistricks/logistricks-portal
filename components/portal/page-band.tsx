@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { RIBS } from "@/components/portal/page-hero"
+import { BAND_BG } from "@/components/portal/page-hero"
 
 /**
  * The page header band: container-wall ribs on the brand navy, the page title on the left and a few big numbers
@@ -13,7 +13,7 @@ export type BandStat = { n: ReactNode; label: string; href?: string; alert?: boo
 
 export function PageBand({ title, extra, stats, className = "" }: { title: ReactNode; extra?: ReactNode; stats?: BandStat[]; className?: string }) {
   return (
-    <section className={`band-full ${className}`} style={{ backgroundColor: "var(--brand-navy)", backgroundImage: RIBS, borderTop: "1px solid #213656" }}>
+    <section className={`band-full ${className}`} style={{ ...BAND_BG, borderTop: "1px solid #213656" }}>
       <div className="flex flex-wrap items-end justify-between gap-x-7 gap-y-6 py-8 sm:pb-[38px] sm:pt-10">
         <div className="min-w-0">
           <h1 className="m-0 text-[40px] font-extrabold leading-[1.04] tracking-[-0.015em] text-white sm:text-[54px]" style={{ fontStretch: "112%" }}>{title}</h1>
@@ -52,7 +52,7 @@ export function PageStrip({ children }: { children: ReactNode }) {
 /** Plain text link used on the dark band (Refresh and similar). */
 export function BandLink({ children, onClick, title }: { children: ReactNode; onClick?: () => void; title?: string }) {
   return (
-    <button type="button" onClick={onClick} title={title} className="flex items-center gap-1.5 underline underline-offset-[3px]" style={{ color: "#b4c3d8" }}>
+    <button type="button" onClick={onClick} title={title} className="flex items-center gap-1.5 rounded-[4px] px-1.5 py-0.5 -mx-1.5 transition-colors hover:bg-white/10" style={{ color: "#b4c3d8" }}>
       {children}
     </button>
   )

@@ -3,8 +3,12 @@
 import { Check, ChevronDown } from "lucide-react"
 import type { ReactNode } from "react"
 
-/** Container-wall corrugation: the one texture on every navy band. */
-export const RIBS = "repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0px, rgba(255,255,255,.035) 3px, rgba(0,0,0,.14) 3px, rgba(0,0,0,.14) 6px)"
+/** Stowage "bay plan": a faint grid of container blocks. The one texture on every navy band. */
+export const BAND_BG = {
+  backgroundColor: "color-mix(in srgb, var(--brand-navy) 95.5%, #fff)",
+  backgroundImage: "linear-gradient(90deg, var(--brand-navy) 3px, transparent 3px), linear-gradient(0deg, var(--brand-navy) 3px, transparent 3px)",
+  backgroundSize: "34px 16px",
+} as const
 
 /**
  * Navy header band with an orange glow — the same look as the trial page's hero.
@@ -34,7 +38,7 @@ export function PageHero({ eyebrow, title, chips, aside, floatAside, actions, le
       <section
         className="relative mb-5 overflow-hidden rounded-[6px] px-6 py-4 sm:px-8"
         style={{
-          backgroundColor: "var(--brand-navy)", backgroundImage: RIBS,
+          ...BAND_BG,
         }}
       >
         <div className="relative grid items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
@@ -65,7 +69,7 @@ export function PageHero({ eyebrow, title, chips, aside, floatAside, actions, le
     <section
       className="relative mb-5 overflow-hidden rounded-[6px] px-6 py-5 sm:px-9 sm:py-6"
       style={{
-        backgroundColor: "var(--brand-navy)", backgroundImage: RIBS,
+        ...BAND_BG,
       }}
     >
       <div className="relative flex flex-wrap items-center justify-center gap-6 text-center">

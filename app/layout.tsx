@@ -70,7 +70,7 @@ export default function RootLayout({
             __html: `(function(){try{
               var p=location.pathname;if(p.indexOf('/login')===0||p.indexOf('/api')===0)return;
               var d=document.documentElement,t=localStorage.getItem('portal-theme');
-              d.style.backgroundColor=t==='dark'?'#0C1424':'#f2f0eb';
+              d.style.backgroundColor=t==='dark'?'#0C1424':'#eceff4';
               var c=JSON.parse(localStorage.getItem('portal-theme-colors')||'null');
               if(c){
                 if(c.primaryDark)d.style.setProperty('--brand-navy',c.primaryDark);

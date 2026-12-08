@@ -87,7 +87,7 @@ export function PipelineHealth({ range }: { range: DashRange }) {
           <div className="mt-6">
             <div className="flex items-end gap-2">
               <span className="font-display text-[64px] font-extrabold leading-none tabular-nums" style={{ color: tone(data.score, data.target), fontStretch: "125%" }}>{data.score ?? "–"}</span>
-              <span className="lt-caps pb-1.5 text-[14px]" style={{ color: "var(--text-secondary)" }}>out of 100</span>
+              <span className="pb-1.5 text-[14px] font-medium" style={{ color: "var(--text-secondary)" }}>out of 100</span>
             </div>
             <div className="mt-2 text-[14px] font-semibold" style={{ color: "var(--text-secondary)" }}>
               {data.score === null ? "Nothing to measure in this period yet" : data.score >= data.target ? `On target (${data.target})` : `${data.target - data.score} below the ${data.target} target`}
@@ -126,7 +126,7 @@ export function PipelineHealth({ range }: { range: DashRange }) {
         {data && !empty && (
           <>
             <div className="px-[22px] pb-1 pt-4">
-              <div className="lt-caps mb-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>Trend</div>
+              <div className="mb-1 text-[14px] font-semibold" style={{ color: "var(--text-secondary)" }}>Trend</div>
               <Trend points={data.trend} target={data.target} />
             </div>
             <div className="flex flex-wrap items-center gap-x-8 gap-y-2 px-[22px] py-4 text-[14px]" style={{ borderTop: "1px solid var(--card-border)", color: "var(--text-secondary)" }}>

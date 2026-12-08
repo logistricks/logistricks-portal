@@ -125,15 +125,13 @@ export default function DashboardPage() {
         extra={
           <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <span>{range.label}</span>
+            {dash && <Link href="/requests?attention=1" className="hover:underline">{Math.round(dash.kpis.needsAttention.value ?? 0)} need attention</Link>}
+            {dash && <Link href="/requests" className="hover:underline">{Math.round(dash.kpis.active.value ?? 0)} open now</Link>}
             <BandLink onClick={reload} title="Refresh the numbers">
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />Refresh
             </BandLink>
           </span>
         }
-        stats={dash ? [
-          { n: Math.round(dash.kpis.needsAttention.value ?? 0), label: "NEED ATTENTION", href: "/requests?attention=1" },
-          { n: Math.round(dash.kpis.active.value ?? 0), label: "OPEN NOW", href: "/requests" },
-        ] : undefined}
       />
 
       {/* Controls: a lighter strip of the same deck */}

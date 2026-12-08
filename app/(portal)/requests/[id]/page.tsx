@@ -9,7 +9,8 @@ import { RequestTimeline } from "@/components/portal/request-timeline"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
-import { RIBS } from "@/components/portal/page-hero"
+import { CountryTag } from "@/components/portal/country-tag"
+import { BAND_BG } from "@/components/portal/page-hero"
 import {
   ArrowLeft,
   ArrowRight,
@@ -489,7 +490,7 @@ export default function RequestDetailPage() {
     <div className="portal-page flex flex-col" style={{ minHeight: "calc(100vh - 68px)" }}>
 
       {/* ── Request band: route readout | reference and sender | facts ledger ── */}
-      <section className="band-full" style={{ backgroundColor: "var(--brand-navy)", backgroundImage: RIBS, borderTop: "1px solid #213656" }}>
+      <section className="band-full" style={{ ...BAND_BG, borderTop: "1px solid #213656" }}>
         <div className="grid grid-cols-1 items-center gap-x-11 gap-y-7 py-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.05fr)] lg:py-[38px]">
           {/* route readout */}
           <div className="flex items-start gap-5">
@@ -507,11 +508,11 @@ export default function RequestDetailPage() {
               <div className="flex min-w-0 flex-col gap-5">
                 <div>
                   <div className="lt-caps text-[13px]" style={{ color: "#9fb2cc" }}>{seaOnly ? "Origin · POL" : "Origin"}</div>
-                  <div className="font-display mt-1.5 flex items-center gap-2.5 text-[22px] font-bold leading-[1.1] text-white"><span aria-hidden>{request.originFlag}</span><span className="min-w-0 break-words">{fieldValues.originCity ?? request.originCity}</span></div>
+                  <div className="font-display mt-1.5 flex items-center gap-2.5 text-[22px] font-bold leading-[1.1] text-white"><CountryTag dark flag={request.originFlag} /><span className="min-w-0 break-words">{fieldValues.originCity ?? request.originCity}</span></div>
                 </div>
                 <div>
                   <div className="lt-caps text-[13px]" style={{ color: "#9fb2cc" }}>{(request.legs ?? []).some((l) => (l as Record<string, unknown>).alt === true) ? (seaOnly ? "Destinations · POD" : "Destinations") : seaOnly ? "Destination · POD" : "Destination"}</div>
-                  <div className="font-display mt-1.5 flex items-center gap-2.5 text-[22px] font-bold leading-[1.1] text-white"><span aria-hidden>{request.destinationFlag}</span><span className="min-w-0 break-words">{fieldValues.destinationCity ?? request.destinationCity}</span></div>
+                  <div className="font-display mt-1.5 flex items-center gap-2.5 text-[22px] font-bold leading-[1.1] text-white"><CountryTag dark flag={request.destinationFlag} /><span className="min-w-0 break-words">{fieldValues.destinationCity ?? request.destinationCity}</span></div>
                   {(request.legs ?? []).filter((l) => (l as Record<string, unknown>).alt === true && l.destination_city).map((l, i) => (
                     <div key={i} className="font-display mt-1.5 text-[22px] font-bold leading-[1.1] text-white"><span className="lt-caps mr-2 text-[13px]" style={{ color: "#9fb2cc" }}>or</span>{String(l.destination_city)}</div>
                   ))}
@@ -821,7 +822,7 @@ export default function RequestDetailPage() {
                     { key: "aog" as const, label: "AOG — Aircraft on Ground", state: aog },
                     { key: "dgr" as const, label: "DGR — Dangerous Goods", state: dgr },
                   ].map(({ key, label, state }, i) => (
-                    <div key={key} className="flex min-h-[64px] items-center justify-between gap-4 px-5" style={{ borderTop: i ? "1px solid var(--divider)" : "none", background: state ? "var(--alert-tint)" : "transparent" }}>
+                    <div key={key} className="flex min-h-[64px] items-center justify-between gap-4 px-5" style={{ borderTop: i ? "1px solid var(--divider)" : "none", boxShadow: state ? "inset 3px 0 0 var(--alert)" : "none" }}>
                       <span className="text-[16px]" style={{ color: state ? "var(--alert)" : "var(--text-primary)", fontWeight: state ? 700 : 500 }}>{label}</span>
                       <button type="button" onClick={() => toggleFlag(key)} role="switch" aria-checked={state} aria-label={`${label.split(" ")[0]}, ${state ? "on" : "off"}`}
                         className="relative h-7 w-12 shrink-0 rounded-[4px]" style={state ? { background: "var(--seg-on-bg)", border: "2px solid var(--seg-on-bg)" } : { border: "2px solid #8a93a3" }}>
@@ -873,7 +874,7 @@ export default function RequestDetailPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="rounded-lg px-4 py-3 text-center text-xs" style={{ border: "1px dashed var(--card-border)", color: "var(--text-muted)" }}>
+                  <p className="rounded-lg px-4 py-3 text-center text-xs" style={{ border: "1px solid var(--card-border)", color: "var(--text-muted)" }}>
                     No replies sent yet.
                   </p>
                 )}</div>}

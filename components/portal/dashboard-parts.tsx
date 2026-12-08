@@ -145,7 +145,7 @@ export function KpiTile({ label, kpi, format, spark, color = "var(--brand-accent
     const stop = (<>
       <span className="font-display relative flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-extrabold"
         style={step === 1 ? { background: "var(--brand-accent)", color: "var(--brand-navy)" } : { background: "var(--page-bg)", border: "2px solid var(--brand-accent)", color: "var(--text-primary)", fontStretch: "100%" }}>{step}</span>
-      <div className="lt-caps mt-5 text-[14.5px]" style={{ color: "var(--text-secondary)" }}>{label}</div>
+      <div className="mt-5 text-[15px] font-medium" style={{ color: "var(--text-secondary)" }}>{label}</div>
       <div className="mt-1.5 min-h-[64px]">
         {loading || !kpi ? <Skeleton h={56} w={110} /> : (
           <p className="font-display m-0 text-[44px] font-extrabold leading-none tabular-nums sm:text-[64px]" style={{ color: "var(--text-primary)", fontStretch: "125%" }}>
@@ -161,7 +161,7 @@ export function KpiTile({ label, kpi, format, spark, color = "var(--brand-accent
   }
   const cls = "ds-card kpi-card flex flex-col items-center p-6 text-center"
   const body = (<>
-      <p className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--text-muted)" }}>{label}</p>
+      <p className="text-[13.5px] font-medium" style={{ color: "var(--text-muted)" }}>{label}</p>
       <div className="mt-3 flex justify-center">
         {loading || !kpi ? <Skeleton h={44} w={96} /> : (
           <p className="font-display text-[46px] font-extrabold leading-none tabular-nums" style={{ color: "var(--text-primary)", letterSpacing: "-0.03em" }}>
@@ -227,8 +227,8 @@ export function SalesResults({ data, loading }: { data: DashData | null; loading
                 </div>
               ))}
               <div className="mt-2 grid grid-cols-2 gap-2 border-t pt-3 text-center" style={{ borderColor: "var(--divider)" }}>
-                <div><p className="text-[11px] uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>Profit invoiced</p><p className="text-[18px] font-extrabold tabular-nums" style={{ color: "var(--text-primary)" }}>{money(sa?.profitInvoiced ?? 0)}</p></div>
-                <div><p className="text-[11px] uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>Profit collected</p><p className="text-[18px] font-extrabold tabular-nums" style={{ color: "#059669" }}>{money(sa?.profitPaid ?? 0)}</p></div>
+                <div><p className="text-[12.5px]" style={{ color: "var(--text-muted)" }}>Profit invoiced</p><p className="text-[18px] font-extrabold tabular-nums" style={{ color: "var(--text-primary)" }}>{money(sa?.profitInvoiced ?? 0)}</p></div>
+                <div><p className="text-[12.5px]" style={{ color: "var(--text-muted)" }}>Profit collected</p><p className="text-[18px] font-extrabold tabular-nums" style={{ color: "#059669" }}>{money(sa?.profitPaid ?? 0)}</p></div>
               </div>
               {!!sa?.profitMissing && <p className="text-[11.5px]" style={{ color: "#b45309" }}>{sa.profitMissing} won deal{sa.profitMissing > 1 ? "s" : ""} without a carrier price — profit not counted for them.</p>}
             </div>

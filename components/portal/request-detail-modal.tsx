@@ -1,5 +1,6 @@
 "use client"
 
+import { CountryTag } from "@/components/portal/country-tag"
 import { FieldConfirmation } from "@/components/portal/field-confirmation"
 import { TYPE_LABEL } from "@/lib/shipment-types"
 import { ShipmentTypeChip, TypedCargoDetails } from "@/components/portal/cargo-details"
@@ -650,11 +651,11 @@ export function RequestDetailModal({
               <div className="flex flex-col gap-2.5">
                 <div>
                   <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/45">{isSeaOnly(request.modes) ? "Origin · POL" : "Origin"}</p>
-                  <p className="font-display text-[20px] font-extrabold leading-tight text-white">{request.originFlag} {request.originCity}</p>
+                  <p className="font-display text-[20px] font-extrabold leading-tight text-white"><CountryTag dark flag={request.originFlag} /> {request.originCity}</p>
                 </div>
                 <div>
                   <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-white/45">{isSeaOnly(request.modes) ? "Destination · POD" : "Destination"}</p>
-                  <p className="font-display text-[20px] font-extrabold leading-tight text-white">{request.destinationFlag} {request.destinationCity}</p>
+                  <p className="font-display text-[20px] font-extrabold leading-tight text-white"><CountryTag dark flag={request.destinationFlag} /> {request.destinationCity}</p>
                   {(request.legs ?? []).filter((l) => (l as Record<string, unknown>).alt === true && l.destination_city).map((l, i) => (
                     <p key={i} className="font-display text-[20px] font-extrabold leading-tight text-white"><span className="mr-1 text-[11px] font-bold uppercase tracking-wide text-white/45">or</span>{String(l.destination_city)}</p>
                   ))}
