@@ -91,6 +91,45 @@ function RouteLine({ origin, originFlag, destination, destinationFlag }: { origi
 
 const LIST_COLS = "grid grid-cols-[24px_minmax(0,1.2fr)_minmax(0,1.75fr)_96px_132px_132px_84px] items-center gap-x-4 px-2.5"
 
+
+/** A compact filter box: shows what is selected from the outside; hover or click opens the choices. */
+function FilterBox({ label, summary, active, children }: { label: string; summary: string; active: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => {
+    if (!open) return
+    const out = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false) }
+    document.addEventListener("mousedown", out); document.addEventListener("keydown", esc)
+    return () => { document.removeEventListener("mousedown", out); document.removeEventListener("keydown", esc) }
+  }, [open])
+  const enter = () => { if (timer.current) clearTimeout(timer.current); if (window.matchMedia("(hover: hover)").matches) setOpen(true) }
+  const leave = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 160) }
+  return (
+    <div ref={ref} className="relative" onMouseEnter={enter} onMouseLeave={leave}>
+      <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
+        className="flex h-[52px] min-w-[132px] flex-col items-start justify-center rounded-[6px] px-3.5 text-left transition-colors"
+        style={active
+          ? { background: "var(--seg-on-bg)", color: "var(--seg-on-fg)", border: "1px solid var(--seg-on-bg)" }
+          : { background: "var(--card-bg)", color: "var(--text-primary)", border: "1px solid var(--input-border)" }}>
+        <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em]" style={{ opacity: 0.7 }}>{label}</span>
+        <span className="flex max-w-[200px] items-center gap-1.5 text-[14.5px] font-semibold">
+          <span className="truncate">{summary}</span>
+          <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform" style={{ transform: open ? "rotate(180deg)" : "none", opacity: 0.7 }} />
+        </span>
+      </button>
+      {open && (
+        <div className="absolute left-0 top-full z-30 pt-1.5">
+          <div className="min-w-[220px] rounded-[6px] p-1.5" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", boxShadow: "0 16px 36px -10px rgba(8,16,32,.35)" }}>
+            {children}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function RequestsPage() {
   const router = useRouter()
   const [requests, setRequests]         = useState<FreightRequest[]>([])
@@ -393,25 +432,15 @@ export default function RequestsPage() {
   // ---- left rail ----
   const railBtn = (label: React.ReactNode, on: boolean, onClick: () => void, count?: number) => (
     <button type="button" aria-pressed={on} onClick={onClick}
-      className="flex h-10 w-full items-center justify-between rounded-[5px] px-3 text-left text-[14.5px] transition-colors"
+      className="flex h-9 w-full items-center justify-between gap-6 rounded-[4px] px-2.5 text-left text-[14.5px] transition-colors hover:bg-[var(--hover-bg)]"
       style={on ? { background: "var(--seg-on-bg)", color: "var(--seg-on-fg)", fontWeight: 600 } : { color: "var(--text-primary)", fontWeight: 500 }}>
       <span>{label}</span>
-      {count !== undefined && <span className="text-[13.5px] font-medium tabular-nums" style={{ color: on ? "var(--seg-on-fg)" : "var(--text-secondary)", opacity: on ? 0.8 : 1 }}>{count}</span>}
+      {count !== undefined && <span className="text-[13px] font-medium tabular-nums" style={{ color: on ? "var(--seg-on-fg)" : "var(--text-secondary)", opacity: on ? 0.8 : 1 }}>{count}</span>}
     </button>
   )
-  const railCheck = (label: React.ReactNode, on: boolean, onClick: () => void, count?: number) => (
-    <label className="flex h-[34px] cursor-pointer items-center gap-2.5 text-[14.5px]" style={{ color: "var(--text-primary)" }}>
-      <input type="checkbox" checked={on} onChange={onClick} className="h-[17px] w-[17px]" style={{ accentColor: "var(--seg-on-bg)" }} />
-      <span className="flex-1">{label}</span>
-      {count !== undefined && <span className="text-[13.5px] tabular-nums" style={{ color: "var(--text-secondary)" }}>{count}</span>}
-    </label>
-  )
-  const railGroup = (title: string, children: React.ReactNode, first?: boolean) => (
-    <div className={first ? "" : "mt-7"}>
-      <div className="mb-2 pb-2.5 text-[14.5px] font-semibold" style={{ color: "var(--text-primary)", borderBottom: "1px solid var(--card-border)" }}>{title}</div>
-      {children}
-    </div>
-  )
+  const railCheck = (label: React.ReactNode, on: boolean, onClick: () => void, count?: number) => railBtn(label, on, onClick, count)
+  const names = (xs: string[], none = "All") => (xs.length === 0 ? none : xs.length <= 2 ? xs.join(", ") : `${xs.length} selected`)
+  const statusSummary = results.length ? names(results.map((r) => (r === "won" ? "Won" : "Lost"))) : names(stages.map((st) => stageName(st)))
 
   return (
     <div className="portal-page pb-4">
@@ -429,47 +458,46 @@ export default function RequestsPage() {
         ]}
       />
 
-      <div className="grid grid-cols-1 gap-x-11 pt-8 lg:grid-cols-[224px_minmax(0,1fr)]">
-        {/* Left rail: status first, then every other filter */}
-        <aside aria-label="Filters" className="self-start">
-          <button type="button" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen}
-            className="mb-4 flex h-10 items-center gap-2 rounded-[6px] px-3.5 text-[14px] font-medium lg:hidden"
-            style={{ border: "1px solid var(--input-border)", color: "var(--text-primary)" }}>
-            <SlidersHorizontal className="h-4 w-4" /> Filters
-            {hasActiveFilters && <span className="h-2 w-2 rounded-full" style={{ background: "var(--brand-accent)" }} />}
-            <ChevronDown className="h-4 w-4 transition-transform" style={{ transform: filtersOpen ? "rotate(180deg)" : "none" }} />
-          </button>
-          <div className={`${filtersOpen ? "block" : "hidden"} mb-6 lg:mb-0 lg:block`}>
-            {railGroup("Status", <div className="space-y-px">
-              {railBtn("All", stages.length === 0 && results.length === 0, showAll, requests.length)}
-              {STAGES.map((st) => <div key={st}>{railBtn(stageName(st), stages.includes(st), () => flipStage(st), stageCounts[st] ?? 0)}</div>)}
-            </div>, true)}
-            {stages.includes("Approved") && railGroup("Approved", <>
-              {railCheck("To carrier", targets.includes("Carrier"), () => flip(setTargets, "Carrier"))}
-              {railCheck("Reply", targets.includes("Reply"), () => flip(setTargets, "Reply"))}
-              {railCheck("Pending send", deliveries.includes("Pending send"), () => flip(setDeliveries, "Pending send"))}
-              {railCheck("Sent", deliveries.includes("Sent"), () => flip(setDeliveries, "Sent"))}
-            </>)}
-            {railGroup("Result", <>
-              {railCheck("Won", results.includes("won"), () => { flip(setResults, "won"); setStages([]) }, requests.filter((r) => r.outcome === "won").length)}
-              {railCheck("Lost", results.includes("lost"), () => { flip(setResults, "lost"); setStages([]) }, requests.filter((r) => r.outcome === "lost").length)}
-            </>)}
-            {railGroup("Source", <>
-              {railCheck(<span className="flex items-center gap-2"><Mail className="h-3.5 w-3.5" />Email</span>, sources.includes("Email"), () => flip(setSources, "Email"))}
-              {railCheck(<span className="flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</span>, sources.includes("WhatsApp"), () => flip(setSources, "WhatsApp"))}
-            </>)}
-            {railGroup("Flags", <>
-              {railCheck("Needs attention", onlyFlagged, () => setOnlyFlagged((v) => !v), needAttention)}
-              {railCheck("Overdue", onlyOverdue, () => setOnlyOverdue((v) => !v), overdueCount)}
-            </>)}
-            {homeCodes.length > 0 && railGroup("Direction",
-              (["Export", "Import", "Cross-trade"] as const).map((d) => <div key={d}>{railCheck(d, directions.includes(d), () => flip(setDirections, d), requests.filter((r) => geoOf(r).direction === d).length)}</div>))}
-            {regionOptions.length > 0 && railGroup("Region",
-              regionOptions.map((g) => <div key={g}>{railCheck(g, regions.includes(g), () => flip(setRegions, g), requests.filter((r) => geoOf(r).regions.includes(g)).length)}</div>))}
-            {hasActiveFilters && (
-              <button type="button" onClick={clearFilters} className="mt-5 text-[14px] underline underline-offset-[3px]" style={{ color: "var(--text-secondary)" }}>Reset filters</button>
-            )}
-          </div>
+      <div className="pt-6">
+        {/* Filter boxes: the value shows on the outside, hover or click to change it */}
+        <aside aria-label="Filters" className="mb-6 flex flex-wrap items-center gap-2.5">
+          <FilterBox label="Status" summary={statusSummary} active={stages.length > 0 || results.length > 0}>
+            {railBtn("All", stages.length === 0 && results.length === 0, showAll, requests.length)}
+            {STAGES.map((st) => <div key={st}>{railBtn(stageName(st), stages.includes(st), () => flipStage(st), stageCounts[st] ?? 0)}</div>)}
+          </FilterBox>
+          {stages.includes("Approved") && (
+            <FilterBox label="Approved" summary={names([...targets.map((t) => (t === "Carrier" ? "To carrier" : "Reply")), ...deliveries])} active={targets.length + deliveries.length > 0}>
+              {railBtn("To carrier", targets.includes("Carrier"), () => flip(setTargets, "Carrier"))}
+              {railBtn("Reply", targets.includes("Reply"), () => flip(setTargets, "Reply"))}
+              {railBtn("Pending send", deliveries.includes("Pending send"), () => flip(setDeliveries, "Pending send"))}
+              {railBtn("Sent", deliveries.includes("Sent"), () => flip(setDeliveries, "Sent"))}
+            </FilterBox>
+          )}
+          <FilterBox label="Result" summary={names(results.map((r) => (r === "won" ? "Won" : "Lost")), "Any")} active={results.length > 0}>
+            {railBtn("Won", results.includes("won"), () => { flip(setResults, "won"); setStages([]) }, requests.filter((r) => r.outcome === "won").length)}
+            {railBtn("Lost", results.includes("lost"), () => { flip(setResults, "lost"); setStages([]) }, requests.filter((r) => r.outcome === "lost").length)}
+          </FilterBox>
+          <FilterBox label="Source" summary={names(sources, "Any")} active={sources.length > 0}>
+            {railBtn(<span className="flex items-center gap-2"><Mail className="h-3.5 w-3.5" />Email</span>, sources.includes("Email"), () => flip(setSources, "Email"))}
+            {railBtn(<span className="flex items-center gap-2"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</span>, sources.includes("WhatsApp"), () => flip(setSources, "WhatsApp"))}
+          </FilterBox>
+          <FilterBox label="Flags" summary={names([...(onlyFlagged ? ["Attention"] : []), ...(onlyOverdue ? ["Overdue"] : [])], "Any")} active={onlyFlagged || onlyOverdue}>
+            {railBtn("Needs attention", onlyFlagged, () => setOnlyFlagged((v) => !v), needAttention)}
+            {railBtn("Overdue", onlyOverdue, () => setOnlyOverdue((v) => !v), overdueCount)}
+          </FilterBox>
+          {homeCodes.length > 0 && (
+            <FilterBox label="Direction" summary={names(directions, "Any")} active={directions.length > 0}>
+              {(["Export", "Import", "Cross-trade"] as const).map((d) => <div key={d}>{railBtn(d, directions.includes(d), () => flip(setDirections, d), requests.filter((r) => geoOf(r).direction === d).length)}</div>)}
+            </FilterBox>
+          )}
+          {regionOptions.length > 0 && (
+            <FilterBox label="Region" summary={names(regions, "Any")} active={regions.length > 0}>
+              {regionOptions.map((g) => <div key={g}>{railBtn(g, regions.includes(g), () => flip(setRegions, g), requests.filter((r) => geoOf(r).regions.includes(g)).length)}</div>)}
+            </FilterBox>
+          )}
+          {hasActiveFilters && (
+            <button type="button" onClick={clearFilters} className="h-[52px] px-2 text-[14px] underline underline-offset-[3px]" style={{ color: "var(--text-secondary)" }}>Reset</button>
+          )}
         </aside>
 
         <div className="min-w-0">
