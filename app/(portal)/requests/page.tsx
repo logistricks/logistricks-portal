@@ -107,9 +107,9 @@ function FilterBox({ label, summary, active, children }: { label: string; summar
   const enter = () => { if (timer.current) clearTimeout(timer.current); if (window.matchMedia("(hover: hover)").matches) setOpen(true) }
   const leave = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 160) }
   return (
-    <div ref={ref} className="relative" onMouseEnter={enter} onMouseLeave={leave}>
+    <div ref={ref} className="relative w-[calc(50%-5px)] lg:w-full" onMouseEnter={enter} onMouseLeave={leave}>
       <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
-        className="flex h-[52px] min-w-[132px] flex-col items-start justify-center rounded-[6px] px-3.5 text-left transition-colors"
+        className="flex h-[52px] w-full flex-col items-start justify-center rounded-[6px] px-3.5 text-left transition-colors"
         style={active
           ? { background: "var(--seg-on-bg)", color: "var(--seg-on-fg)", border: "1px solid var(--seg-on-bg)" }
           : { background: "var(--card-bg)", color: "var(--text-primary)", border: "1px solid var(--input-border)" }}>
@@ -120,7 +120,7 @@ function FilterBox({ label, summary, active, children }: { label: string; summar
         </span>
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-30 pt-1.5">
+        <div className="absolute left-0 top-full z-30 pt-1.5 lg:left-full lg:top-0 lg:pl-1.5 lg:pt-0">
           <div className="min-w-[220px] rounded-[6px] p-1.5" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", boxShadow: "0 16px 36px -10px rgba(8,16,32,.35)" }}>
             {children}
           </div>
@@ -458,9 +458,9 @@ export default function RequestsPage() {
         ]}
       />
 
-      <div className="pt-6">
+      <div className="grid grid-cols-1 gap-x-8 pt-6 lg:grid-cols-[184px_minmax(0,1fr)]">
         {/* Filter boxes: the value shows on the outside, hover or click to change it */}
-        <aside aria-label="Filters" className="mb-6 flex flex-wrap items-center gap-2.5">
+        <aside aria-label="Filters" className="mb-6 flex flex-wrap content-start gap-2.5 self-start lg:mb-0 lg:flex-col lg:flex-nowrap lg:gap-2">
           <FilterBox label="Status" summary={statusSummary} active={stages.length > 0 || results.length > 0}>
             {railBtn("All", stages.length === 0 && results.length === 0, showAll, requests.length)}
             {STAGES.map((st) => <div key={st}>{railBtn(stageName(st), stages.includes(st), () => flipStage(st), stageCounts[st] ?? 0)}</div>)}
@@ -496,7 +496,7 @@ export default function RequestsPage() {
             </FilterBox>
           )}
           {hasActiveFilters && (
-            <button type="button" onClick={clearFilters} className="h-[52px] px-2 text-[14px] underline underline-offset-[3px]" style={{ color: "var(--text-secondary)" }}>Reset</button>
+            <button type="button" onClick={clearFilters} className="h-9 px-1 text-left text-[14px] underline underline-offset-[3px]" style={{ color: "var(--text-secondary)" }}>Reset</button>
           )}
         </aside>
 
