@@ -6,6 +6,7 @@ import { Check, Copy, Loader2, Pencil, Plus, Trash2 } from "lucide-react"
 import { ModeBadge } from "@/components/portal/badges"
 import { CarrierModal } from "@/components/portal/carrier-modal"
 import { type Carrier, langLabel, modesFromCarrier } from "@/lib/portal-data"
+import { PageBand } from "@/components/portal/page-band"
 
 interface CarrierRow {
   id: number
@@ -176,22 +177,15 @@ export function CarriersPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="page-band flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <h2 className="text-[28px] font-extrabold leading-tight" style={{color:"var(--text-primary)", letterSpacing: "-0.01em"}}>Carriers</h2>
-          {!loading && (
-            <span className="rounded-full px-2.5 py-1 text-xs font-medium" style={{background:"var(--table-header-bg)",color:"var(--text-secondary)"}}>
-              {list.length} carriers
-            </span>
-          )}
-        </div>
-        <button
-          onClick={() => { setEditing(null); setModalOpen(true) }}
-          className="inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold text-white transition-all" style={{background:"var(--brand-accent)"}}
-        >
-          <Plus className="h-4 w-4" /> Add Carrier
-        </button>
-      </div>
+      <PageBand
+        title="Carriers"
+        extra={!loading ? `${list.length} carriers` : undefined}
+        actions={
+          <button type="button" onClick={() => { setEditing(null); setModalOpen(true) }} className="band-primary">
+            <Plus className="h-4 w-4" /> Add Carrier
+          </button>
+        }
+      />
 
       {error && (
         <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-400">{error}</p>

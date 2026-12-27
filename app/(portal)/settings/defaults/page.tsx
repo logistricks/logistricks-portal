@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Anchor, Loader2, Plane } from "lucide-react"
-import { PageHero } from "@/components/portal/page-hero"
+import { PageBand } from "@/components/portal/page-band"
 import { useToast } from "@/components/ui/toast"
 import { ALL_COUNTRIES, countryName, toCountryCode } from "@/lib/countries"
 import { AIRPORTS, OTHER_PLACE, PORTS } from "@/lib/world-places"
@@ -36,7 +36,7 @@ export default function DefaultLocationsPage() {
 
   const inp = "w-full rounded-xl border px-3 py-2 text-center text-[14px] font-semibold disabled:opacity-60"
   const istyle = { borderColor: "var(--card-border)", background: "var(--card-bg)", color: "var(--text-primary)" } as const
-  const card = "ds-card mx-auto w-full max-w-[760px] p-7"
+  const card = "ds-card w-full max-w-[760px] p-7"
 
   const countries = [...ALL_COUNTRIES].sort((a, b) => a.name.localeCompare(b.name))
   const [otherOn, setOtherOn] = useState<{ port: boolean; airport: boolean }>({ port: false, airport: false })
@@ -85,17 +85,17 @@ export default function DefaultLocationsPage() {
   }
 
   return (
-    <div className="portal-page space-y-5 p-6">
-      <PageHero eyebrow="Admin" title="Default Locations" chips={<span className="text-[14px] text-white/80">Where an export starts when the requester doesn&apos;t say</span>} />
+    <div className="portal-page space-y-5 pb-6">
+      <PageBand title="Default Locations" extra="Where an export starts when the requester doesn't say" />
       {loading ? (
         <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin" style={{ color: "var(--text-muted)" }} /></div>
       ) : (
         <>
-          {!canEdit && <p className="text-center text-[13px]" style={{ color: "var(--text-muted)" }}>Only admins can change these settings.</p>}
+          {!canEdit && <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>Only admins can change these settings.</p>}
           {block("port", "Default port", "Used for sea requests that ask for an export but don't say where from. Leave empty to turn it off.", "e.g. Aqaba (JOAQJ)", Anchor)}
           {block("airport", "Default airport", "Used for air requests that ask for an export but don't say where from. Leave empty to turn it off.", "e.g. Amman (AMM)", Plane)}
           {canEdit && (
-            <div className="flex justify-center">
+            <div className="flex justify-start">
               <button onClick={() => void save()} disabled={saving} className="inline-flex items-center gap-2 rounded-full px-7 py-2.5 text-[14px] font-bold text-white transition-colors hover:brightness-95 disabled:opacity-60" style={{ background: "var(--brand-accent)" }}>
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}Save
               </button>

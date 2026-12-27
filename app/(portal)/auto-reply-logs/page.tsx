@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { Loader2, Mail, RefreshCw, AlertTriangle, Truck, CheckCircle, Info } from "lucide-react"
+import { PageBand } from "@/components/portal/page-band"
 
 type LogType = "acknowledgement" | "missing_fields" | "carrier" | "quotation"
 type Range   = "today" | "7d" | "30d" | "all"
@@ -94,53 +95,26 @@ export default function AutoReplyLogsPage() {
   const visibleRows = tab === "all" ? rows : rows.filter((r) => r.log_type === tab)
 
   return (
-    <div className="portal-page space-y-5 p-6">
+    <div className="portal-page space-y-5 pb-6">
       {/* Header */}
-      <div className="page-band flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-[28px] font-extrabold leading-tight" style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
-            Auto Reply Logs
-          </h2>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex rounded-lg overflow-hidden" style={{ border: "1px solid var(--card-border)" }}>
-            {RANGES.map((r) => (
-              <button
-                key={r.value}
-                onClick={() => setRange(r.value)}
-                style={{
-                  padding: "6px 12px",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  background: range === r.value ? "var(--brand-navy)" : "var(--card-bg)",
-                  color: range === r.value ? "#fff" : "var(--text-muted)",
-                  borderRight: "1px solid var(--card-border)",
-                  transition: "all 0.15s",
-                  border: "none",
-                  cursor: "pointer",
-                }}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-          <button
-            onClick={load}
-            style={{
-              display: "flex", alignItems: "center", gap: 6,
-              padding: "6px 14px", borderRadius: 8,
-              border: "1px solid var(--card-border)",
-              background: "var(--card-bg)",
-              color: "var(--text-secondary)",
-              fontSize: 12, fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </button>
-        </div>
-      </div>
+      <PageBand
+        title="Auto Reply Logs"
+        actions={
+          <>
+            <div className="range-seg">
+              {RANGES.map((r) => (
+                <button key={r.value} type="button" onClick={() => setRange(r.value)} className={`range-seg-btn ${range === r.value ? "is-on" : ""}`}>
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={load}>
+              <RefreshCw className="h-4 w-4" />
+              Refresh
+            </button>
+          </>
+        }
+      />
 
       {/* Error banner */}
       {error && (

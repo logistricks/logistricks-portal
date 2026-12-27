@@ -4,6 +4,7 @@ import { useState } from "react"
 import { AlertTriangle, BarChart3, ChevronRight, Clock, DollarSign, Filter, List, Mail, Route, Scale, Truck, Users } from "lucide-react"
 import { REPORTS, type ReportDef } from "@/lib/reports/catalog"
 import { ReportModal } from "@/components/portal/report-modal"
+import { PageBand } from "@/components/portal/page-band"
 
 const ICONS: Record<ReportDef["icon"], React.ElementType> = {
   list: List, funnel: Filter, scale: Scale, truck: Truck, dollar: DollarSign, route: Route, users: Users, clock: Clock, mail: Mail, alert: AlertTriangle, chart: BarChart3,
@@ -13,23 +14,21 @@ const CATEGORIES: ReportDef["category"][] = ["Operations", "Sales", "Carriers", 
 export default function ReportsPage() {
   const [open, setOpen] = useState<ReportDef | null>(null)
   return (
-    <div className="portal-page space-y-6 p-6">
-      <div className="page-band">
-        <h2 className="text-[28px] font-extrabold leading-tight" style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}>Reports</h2>
-      </div>
+    <div className="portal-page space-y-6 pb-6">
+      <PageBand title="Reports" />
 
       {CATEGORIES.map((cat) => {
         const list = REPORTS.filter((r) => r.category === cat)
         if (!list.length) return null
         return (
           <section key={cat}>
-            <h3 className="mb-4 text-center font-display text-[24px] font-extrabold" style={{ color: "var(--text-primary)" }}>{cat}</h3>
-            <div className="flex flex-wrap justify-center gap-4">
+            <h3 className="mb-4 font-display text-[24px] font-extrabold" style={{ color: "var(--text-primary)" }}>{cat}</h3>
+            <div className="flex flex-wrap gap-4">
               {list.map((r) => {
                 const Icon = ICONS[r.icon]
                 return (
-                  <button key={r.id} type="button" onClick={() => setOpen(r)} className="ds-card group flex w-full flex-col items-center gap-3 p-6 text-center transition sm:w-[calc(50%-0.5rem)] xl:w-[calc(33.333%-0.7rem)]">
-                    <div className="flex items-start justify-between">
+                  <button key={r.id} type="button" onClick={() => setOpen(r)} className="ds-card group flex w-full flex-col items-start gap-3 p-6 text-left transition sm:w-[calc(50%-0.5rem)] xl:w-[calc(33.333%-0.7rem)]">
+                    <div className="flex w-full items-start justify-between">
                       <div className="flex h-10 w-10 items-center justify-center rounded-[10px]" style={{ background: "var(--brand-accent-ring, rgb(var(--brand-accent-rgb) / .14))" }}>
                         <Icon className="h-5 w-5" style={{ color: "var(--brand-accent)" }} />
                       </div>

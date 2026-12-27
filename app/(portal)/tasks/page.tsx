@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AlarmClock, ArrowRight, BellOff, CheckCircle2, Clock, Crosshair, Hourglass, Loader2, PartyPopper, RefreshCw, Siren } from "lucide-react"
-import { PageHero } from "@/components/portal/page-hero"
+import { PageBand } from "@/components/portal/page-band"
 import { useToast } from "@/components/ui/toast"
 import { rememberTaskReturn } from "@/components/portal/task-return"
 
@@ -154,22 +154,18 @@ export default function TasksPage() {
     </Link>
   )
   return (
-    <div className="portal-page space-y-5 p-6">
-      <PageHero
-        eyebrow={<>Tasks<RefreshCw className="h-3 w-3" /></>}
+    <div className="portal-page space-y-5 pb-6">
+      <PageBand
         title="Your focus for today"
-        chips={data ? (
-          <>
-            <span className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-white" style={{ background: groups.overdue.length ? "rgba(239,68,68,0.28)" : "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.16)" }}>{`${groups.overdue.length} overdue`}</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-white" style={{ background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.16)" }}>{`${groups.today.length} due today`}</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-white" style={{ background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.16)" }}>{`${groups.waiting.length} waiting on others`}</span>
-          </>
-        ) : null}
-        aside={data ? <Ring done={data.doneToday} goal={data.goal} /> : null}
-        floatAside
+        stats={data ? [
+          { n: groups.overdue.length, label: "OVERDUE" },
+          { n: groups.today.length, label: "DUE TODAY" },
+          { n: groups.waiting.length, label: "WAITING ON OTHERS" },
+        ] : undefined}
+        actions={data ? <Ring done={data.doneToday} goal={data.goal} /> : undefined}
       />
 
-      <div className="flex justify-center">
+      <div className="flex justify-start">
         <button type="button" role="switch" aria-checked={focus} onClick={() => setFocusPersist(!focus)} className="inline-flex items-center gap-2 text-[13px] font-semibold" style={{ color: "var(--text-secondary)" }}>
           <span className="relative inline-block h-[20px] w-[36px] rounded-full transition-colors" style={{ background: focus ? "var(--brand-accent)" : "var(--card-border)" }}>
             <span className="absolute top-[2px] h-[16px] w-[16px] rounded-full bg-white shadow transition-all" style={{ left: focus ? 18 : 2 }} />

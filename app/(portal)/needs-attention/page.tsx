@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { AlertTriangle, CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react"
 import { useToast } from "@/components/ui/toast"
+import { PageBand } from "@/components/portal/page-band"
 
 type Ev = {
   id: string; client_code: string | null; source: "portal" | "n8n"; kind: string; severity: "error" | "warning"; title: string; message: string | null
@@ -47,17 +48,17 @@ export default function NeedsAttentionPage() {
   }
 
   return (
-    <div className="portal-page space-y-5 p-6 pb-20 md:pb-0">
-      <div className="page-band flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] font-extrabold leading-tight text-[var(--text-primary)]" style={{ letterSpacing: "-0.01em" }}>Needs attention</h1>
-          <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">Things that failed or went quiet, from the portal and from n8n. The same problem repeating is one line with a count.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {tab === "open" && events.length > 1 && <button onClick={() => void resolve(events.map((e) => e.id))} className="rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-semibold text-[var(--text-secondary)]">Resolve all</button>}
-          <button onClick={() => void load()} className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--text-muted)]"><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh</button>
-        </div>
-      </div>
+    <div className="portal-page space-y-5 pb-20 md:pb-6">
+      <PageBand
+        title="Needs attention"
+        extra="Things that failed or went quiet, from the portal and from n8n. The same problem repeating is one line with a count."
+        actions={
+          <>
+            {tab === "open" && events.length > 1 && <button type="button" onClick={() => void resolve(events.map((e) => e.id))}>Resolve all</button>}
+            <button type="button" onClick={() => void load()}><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh</button>
+          </>
+        }
+      />
 
       <div className="flex gap-2">
         {(["open", "resolved"] as const).map((t) => (

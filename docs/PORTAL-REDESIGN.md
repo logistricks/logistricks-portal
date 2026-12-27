@@ -113,3 +113,13 @@ Beyond the navigation, every page now follows the trial page's look:
 - **Requests**: large dashed drop-zone card with "Paste copied email"; request pop-up has a bigger navy header, route card, larger tabs.
 - **Notifications tray**: navy header, rounded tray, accent badge.
 - Per-client colours still drive everything through the brand CSS variables. No page, button or API call was removed.
+
+## Connected redesign on every page (branch `design/connected-redesign-test`)
+
+The cool-grey, cargo-band look is now on every portal page, not only the dashboard and requests.
+
+- **Header band.** Every page opens with the edge-to-edge `PageBand`. Page buttons go in its `actions` slot (add `className="band-primary"` to the main one). `PageHero` and the old centred `.page-band` box are no longer used.
+- **Shapes.** The radius token is 6px, so every `rounded-lg`, `rounded-xl` and `rounded-2xl` is squarer. Filter tabs, chips and round icon buttons become squared too; switches, avatars and dots stay round.
+- **Reading direction.** Tables, report cards and the admin setup pages read left to right, no longer centred.
+- **Login page.** Ribbed navy background with the route line, square card and fields.
+- Screens only: no data, API or migration changes.

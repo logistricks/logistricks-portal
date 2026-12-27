@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Loader2, RotateCcw } from "lucide-react"
-import { PageHero } from "@/components/portal/page-hero"
+import { PageBand } from "@/components/portal/page-band"
 import { useToast } from "@/components/ui/toast"
 
 type Limits = Record<string, number>
@@ -62,22 +62,22 @@ export default function TaskSetupPage() {
     try { setPerm(await Notification.requestPermission()) } catch { /* */ }
   }
 
-  const card = "ds-card mx-auto w-full max-w-[760px] p-7"
+  const card = "ds-card w-full max-w-[760px] p-7"
   const row = "flex flex-wrap items-center justify-between gap-3 py-3.5"
   const inp = "w-[96px] rounded-xl border px-3 py-2 text-center text-[14px] font-semibold disabled:opacity-60"
   const istyle = { borderColor: "var(--card-border)", background: "var(--card-bg)", color: "var(--text-primary)" } as const
 
   return (
-    <div className="portal-page space-y-5 p-6">
-      <PageHero eyebrow="Admin" title="Task Setup" chips={<span className="text-[14px] text-white/80">How long each step should take, and how people are reminded</span>} />
+    <div className="portal-page space-y-5 pb-6">
+      <PageBand title="Task Setup" extra="How long each step should take, and how people are reminded" />
       {loading || !rem || !em ? (
         <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin" style={{ color: "var(--text-muted)" }} /></div>
       ) : (
         <>
-          {!canEdit && <p className="text-center text-[13px]" style={{ color: "var(--text-muted)" }}>Only admins can change these settings.</p>}
+          {!canEdit && <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>Only admins can change these settings.</p>}
 
           <div className={card}>
-            <h2 className="text-center font-display text-[22px] font-extrabold" style={{ color: "var(--text-primary)" }}>Time limits</h2>
+            <h2 className="font-display text-[22px] font-extrabold" style={{ color: "var(--text-primary)" }}>Time limits</h2>
             <p className="mt-1 text-center text-[13.5px]" style={{ color: "var(--text-secondary)" }}>A task turns overdue once its step takes longer than this.</p>
             <div className="mt-3 divide-y" style={{ borderColor: "var(--divider)" }}>
               {LIMIT_ROWS.map((l) => (
@@ -97,7 +97,7 @@ export default function TaskSetupPage() {
           </div>
 
           <div className={card}>
-            <h2 className="text-center font-display text-[22px] font-extrabold" style={{ color: "var(--text-primary)" }}>Reminders</h2>
+            <h2 className="font-display text-[22px] font-extrabold" style={{ color: "var(--text-primary)" }}>Reminders</h2>
             <div className="mt-3 divide-y" style={{ borderColor: "var(--divider)" }}>
               <div className={row} style={{ borderColor: "var(--divider)" }}>
                 <div className="min-w-[220px] flex-1 text-left">
@@ -159,7 +159,7 @@ export default function TaskSetupPage() {
           </div>
 
           <div className={card}>
-            <h2 className="text-center font-display text-[22px] font-extrabold" style={{ color: "var(--text-primary)" }}>Email reminders</h2>
+            <h2 className="font-display text-[22px] font-extrabold" style={{ color: "var(--text-primary)" }}>Email reminders</h2>
             <p className="mt-1 text-center text-[13.5px]" style={{ color: "var(--text-secondary)" }}>Sent from your email server (Settings → Email). Nothing is sent twice.</p>
             <div className="mt-3 divide-y" style={{ borderColor: "var(--divider)" }}>
               <div className={row} style={{ borderColor: "var(--divider)" }}>
@@ -234,7 +234,7 @@ export default function TaskSetupPage() {
           </div>
 
           {canEdit && (
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button type="button" onClick={() => void save()} disabled={saving} className="inline-flex items-center gap-2 rounded-xl px-8 py-3 text-[15px] font-extrabold disabled:opacity-60"
                 style={{ background: "var(--brand-accent)", color: "var(--brand-navy)" }}>
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save settings

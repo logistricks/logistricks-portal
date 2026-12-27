@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react"
 import { ActivityPanel } from "@/components/portal/activity-panel"
+import { PageBand } from "@/components/portal/page-band"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -481,7 +482,7 @@ function UsersInner() {
 
   return (
     <>
-      <div className="min-h-full bg-[var(--page-bg)] p-6">
+      <div className="min-h-full bg-[var(--page-bg)] pb-6">
         {topTab === "activity" && (
           <ActivityPanel />
         )}
@@ -489,23 +490,16 @@ function UsersInner() {
         {topTab === "users" && (
         <>
         {/* Header */}
-        <div className="page-band flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[10px]" style={{ background: "rgb(var(--brand-accent-rgb) / 0.12)" }}>
-              <Users className="h-5 w-5 text-[var(--brand-accent)]" />
-            </div>
-            <div>
-              <h1 className="text-[28px] font-extrabold leading-tight text-[var(--text-primary)]">Users</h1>
-            </div>
-          </div>
-          <button
-            onClick={() => setModal({ kind: "add" })}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-accent,#E8821A)] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[var(--brand-accent-hover)] transition-colors"
-          >
-            <Plus className="h-4 w-4" />
-            Add User
-          </button>
-        </div>
+        <PageBand
+          className="mb-6"
+          title="Users"
+          actions={
+            <button type="button" onClick={() => setModal({ kind: "add" })} className="band-primary">
+              <Plus className="h-4 w-4" />
+              Add User
+            </button>
+          }
+        />
 
         {/* Stats */}
         {!loading && (

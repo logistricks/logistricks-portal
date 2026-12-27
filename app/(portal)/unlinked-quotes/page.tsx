@@ -5,6 +5,7 @@ import { CheckCircle2, ExternalLink, Inbox, Link2, Loader2, RefreshCw, Search, T
 import { IntakeBadge } from "@/components/portal/intake-badge"
 import { EmailDropZone } from "@/components/portal/email-drop-zone"
 import { ConfirmStepsDialog } from "@/components/portal/confirm-steps-dialog"
+import { PageBand } from "@/components/portal/page-band"
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -453,19 +454,15 @@ export default function UnlinkedQuotesPage() {
   const th = "px-4 py-3 text-[11px] font-semibold uppercase tracking-wide"
 
   return (
-    <div className="portal-page space-y-5 p-6">
-      <div className="page-band flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-[28px] font-extrabold leading-tight" style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}>Non-linked Quotes</h2>
-        </div>
-        <button
-          onClick={() => void load()}
-          className="inline-flex items-center gap-1.5 self-start rounded-lg border px-3.5 py-1.5 text-xs font-semibold"
-          style={{ borderColor: "var(--card-border)", background: "var(--card-bg)", color: "var(--text-secondary)" }}
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
-        </button>
-      </div>
+    <div className="portal-page space-y-5 pb-6">
+      <PageBand
+        title="Non-linked Quotes"
+        actions={
+          <button type="button" onClick={() => void load()}>
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh
+          </button>
+        }
+      />
 
       <EmailDropZone kind="carrier_reply" compact onDone={() => void load()} />
 

@@ -10,6 +10,7 @@ import {
   FileText,
   Mail,
 } from "lucide-react"
+import { BandLink, PageBand } from "@/components/portal/page-band"
 
 type Category = "All" | "Requests" | "Carriers" | "Templates"
 type Range    = "today" | "7d" | "30d" | "all"
@@ -153,29 +154,22 @@ export function ActivityPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="page-band flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-[28px] font-extrabold leading-tight text-[var(--text-primary)]" style={{ letterSpacing: "-0.01em" }}>Activity Log</h2>
-          {!loading && (
-            <span className="rounded-full bg-[#F0F4F8] px-2.5 py-1 text-xs font-medium text-[#64748B] dark:bg-[#1E3A5F] dark:text-[var(--text-muted)]">
-              {sorted.length} events
-            </span>
-          )}
-          {lastUpdated && (
-            <button
-              onClick={() => load()}
-              title={`Last synced ${lastUpdated.toLocaleTimeString()}`}
-              className="flex items-center gap-1 rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:bg-[var(--hover-bg)]"
-            >
-              <RefreshCw className="h-3 w-3" />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-          )}
-        </div>
-      </div>
+      <PageBand
+        title="Activity Log"
+        extra={
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            {!loading && <span>{sorted.length} events</span>}
+            {lastUpdated && (
+              <BandLink onClick={() => load()} title={`Last synced ${lastUpdated.toLocaleTimeString()}`}>
+                <RefreshCw className="h-3.5 w-3.5" />Refresh
+              </BandLink>
+            )}
+          </span>
+        }
+      />
 
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex max-w-full overflow-x-auto rounded-lg border border-[#E2E8F0] bg-white p-0.5 dark:border-[#1E3A5F] dark:bg-[#111E33]">
             {CATEGORIES.map((c) => (
               <button

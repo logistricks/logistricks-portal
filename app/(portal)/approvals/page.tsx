@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 import { useToast } from "@/components/ui/toast"
 import { QuotationApprovalCard, type QuotationApprovalItem } from "@/components/portal/quotation-approval-card"
+import { PageBand } from "@/components/portal/page-band"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -888,35 +889,20 @@ export default function ApprovalsPage() {
   }, [load])
 
   return (
-    <div className="portal-page space-y-6 p-6 pb-20 md:pb-0">
-      <div className="page-band flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] font-extrabold leading-tight text-[var(--text-primary)]" style={{ letterSpacing: "-0.01em" }}>
-            Pending Approvals
-          </h1>
-          <p className="text-[13px] text-[var(--text-muted)] mt-0.5">
-            {loading
-              ? "Loading…"
-              : `${items.length + qItems.length} item${items.length + qItems.length !== 1 ? "s" : ""} awaiting your review`}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-        <Link
-          href="/approvals/history"
-          className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
-        >
-          History
-        </Link>
-        <button
-          onClick={() => load(true)}
-          disabled={loading || refreshing}
-          className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-2)] transition-colors disabled:opacity-50"
-        >
-          <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-          Refresh
-        </button>
-        </div>
-      </div>
+    <div className="portal-page space-y-6 pb-20 md:pb-6">
+      <PageBand
+        title="Pending Approvals"
+        extra={loading ? "Loading…" : `${items.length + qItems.length} item${items.length + qItems.length !== 1 ? "s" : ""} awaiting your review`}
+        actions={
+          <>
+            <Link href="/approvals/history">History</Link>
+            <button type="button" onClick={() => load(true)} disabled={loading || refreshing}>
+              <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+          </>
+        }
+      />
 
       {!loading && items.length + qItems.length > 0 && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">

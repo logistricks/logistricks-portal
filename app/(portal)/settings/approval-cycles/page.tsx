@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Plus, Pencil, Trash2, X, ChevronUp, ChevronDown, Bell, BellRing } from "lucide-react";
 import { DEFAULT_CYCLE_NOTIFY, type CycleNotify } from "@/lib/approval-notify";
+import { PageBand } from "@/components/portal/page-band"
 
 type StepMember = { username: string };
 
@@ -443,20 +444,16 @@ export default function ApprovalCyclesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--card-bg)] text-[var(--text-primary)]">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        {/* Header */}
-        <div className="page-band flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-[28px] font-extrabold leading-tight text-[var(--text-primary)]" style={{ letterSpacing: "-0.01em" }}>Approval Cycles</h1>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button onClick={openCreate} className="flex items-center gap-2 bg-[var(--brand-accent)] text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-orange-500">
-              <Plus size={16} /> New Cycle
-            </button>
-          </div>
-        </div>
-
+    <div className="portal-page pb-6 text-[var(--text-primary)]">
+      <PageBand
+        title="Approval Cycles"
+        actions={
+          <button type="button" onClick={openCreate} className="band-primary">
+            <Plus size={16} /> New Cycle
+          </button>
+        }
+      />
+      <div className="space-y-6 pt-8">
         {/* List */}
         {loading ? (
           <div className="text-center py-16 text-[var(--text-secondary)]">Loading…</div>
@@ -468,7 +465,7 @@ export default function ApprovalCyclesPage() {
             </button>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="max-w-4xl space-y-4">
             {cycles.map((cycle) => (
               <div key={cycle.id} className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-5 space-y-4">
                 <div className="flex items-start justify-between gap-3">

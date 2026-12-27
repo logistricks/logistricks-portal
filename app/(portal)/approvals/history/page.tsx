@@ -15,6 +15,7 @@ import {
   Search,
   Filter,
 } from "lucide-react"
+import { PageBand } from "@/components/portal/page-band"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -339,38 +340,21 @@ export default function ApprovalHistoryPage() {
   }
 
   return (
-    <div className="portal-page space-y-6 p-6 pb-20 md:pb-0">
+    <div className="portal-page space-y-6 pb-20 md:pb-6">
       {/* Header */}
-      <div className="page-band flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] font-extrabold leading-tight text-[var(--text-primary)]" style={{ letterSpacing: "-0.01em" }}>
-            Approval History
-          </h1>
-          <p className="text-[13px] text-[var(--text-muted)] mt-0.5">
-            {loading
-              ? "Loading…"
-              : `${grouped.length} request${grouped.length !== 1 ? "s" : ""} total`}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-        <Link
-          href="/approvals"
-          className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
-        >
-          Pending
-        </Link>
-        <button
-          onClick={() => load(true)}
-          disabled={loading || refreshing}
-          className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-2)] transition-colors disabled:opacity-50"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
-          />
-          Refresh
-        </button>
-        </div>
-      </div>
+      <PageBand
+        title="Approval History"
+        extra={loading ? "Loading…" : `${grouped.length} request${grouped.length !== 1 ? "s" : ""} total`}
+        actions={
+          <>
+            <Link href="/approvals">Pending</Link>
+            <button type="button" onClick={() => load(true)} disabled={loading || refreshing}>
+              <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+          </>
+        }
+      />
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">

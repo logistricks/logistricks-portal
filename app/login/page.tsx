@@ -11,6 +11,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Check } from "lucide-react"
+import { BAND_BG } from "@/components/portal/page-hero"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -65,24 +66,24 @@ export default function LoginPage() {
   }
 
   const label = "font-mono text-[11px] font-semibold uppercase tracking-[0.14em]"
-  const input = "h-12 w-full rounded-xl px-4 text-[15px] outline-none transition disabled:cursor-not-allowed disabled:opacity-60"
+  const input = "h-12 w-full rounded-[6px] px-4 text-[15px] outline-none transition disabled:cursor-not-allowed disabled:opacity-60"
   const inputStyle = { background: "#f7f9fc", border: "1.5px solid #dce3ee", color: "var(--brand-navy)" } as const
-  const focus = (e: React.FocusEvent<HTMLInputElement>) => { e.target.style.borderColor = "var(--brand-accent)"; e.target.style.boxShadow = "0 0 0 4px var(--brand-accent-ring)" }
+  const focus = (e: React.FocusEvent<HTMLInputElement>) => { e.target.style.borderColor = "var(--brand-accent)"; e.target.style.boxShadow = "0 0 0 3px var(--brand-accent-ring)" }
   const blur = (e: React.FocusEvent<HTMLInputElement>) => { e.target.style.borderColor = "#dce3ee"; e.target.style.boxShadow = "none" }
 
   return (
     <div
-      className="relative min-h-screen overflow-hidden px-5 py-10 sm:px-10"
-      style={{ background: "radial-gradient(1000px 520px at 88% -8%, rgb(var(--brand-accent-rgb) / 0.28), transparent 60%), linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 100%)" }}
+      className="band-cargo relative min-h-screen overflow-hidden px-5 pb-16 pt-10 sm:px-10"
+      style={BAND_BG}
     >
       <div className="relative mx-auto grid min-h-[calc(100vh-5rem)] w-full max-w-[1180px] items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
         {/* Left: message */}
         <div>
           <div className="mb-5 font-mono text-[13px] font-semibold uppercase tracking-[0.16em]" style={{ color: "var(--brand-accent)" }}>Operations Portal</div>
-          <h1 className="font-display text-[40px] font-extrabold leading-[1.05] text-white sm:text-[58px]">
+          <h1 className="font-display text-[40px] font-extrabold leading-[1.05] text-white sm:text-[58px]" style={{ fontStretch: "112%" }}>
             Welcome back. <span style={{ color: "var(--brand-accent)" }}>Pick up where you left off.</span>
           </h1>
-          <div className="mt-8 max-w-[520px] rounded-[22px] p-7" style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.16)", backdropFilter: "blur(6px)" }}>
+          <div className="mt-8 max-w-[520px] rounded-[6px] p-7" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid #3a5073" }}>
             <p className="font-display text-[20px] font-bold text-white">Everything in one place</p>
             <ul className="mt-4 space-y-3.5">
               {["Every freight request in a single inbox", "Carrier quotes compared side by side", "Approvals before a quote is sent", "A full timeline for each shipment"].map((t) => (
@@ -95,7 +96,7 @@ export default function LoginPage() {
         </div>
 
         {/* Right: sign-in card */}
-        <div className="w-full max-w-[440px] justify-self-center rounded-[24px] bg-white p-8 sm:p-10 lg:justify-self-end" style={{ boxShadow: "0 40px 80px -30px rgba(0,0,0,0.55)" }}>
+        <div className="w-full max-w-[440px] justify-self-center rounded-[8px] bg-white p-8 sm:p-10 lg:justify-self-end">
           <div className="mb-7 flex items-center gap-3">
             <div>
               <img src="/logistricks-wordmark-light-v5.svg" alt="Logistricks" style={{ display: "block", height: 40, width: "auto" }} />
@@ -104,12 +105,12 @@ export default function LoginPage() {
           </div>
 
           {why && !error && (
-            <div className="mb-4 rounded-xl px-3.5 py-2.5 text-[13px]" style={{ background: "rgb(var(--brand-accent-rgb) / 0.08)", border: "1px solid rgb(var(--brand-accent-rgb) / 0.3)", color: "#9a5a10" }}>
+            <div className="mb-4 rounded-[6px] px-3.5 py-2.5 text-[13px]" style={{ background: "rgb(var(--brand-accent-rgb) / 0.08)", border: "1px solid rgb(var(--brand-accent-rgb) / 0.3)", color: "#9a5a10" }}>
               Please sign in again. <span style={{ opacity: 0.7 }}>({why})</span>
             </div>
           )}
           {error && (
-            <div className="mb-4 rounded-xl px-3.5 py-2.5 text-[13px] text-red-600" style={{ background: "rgba(220,38,38,0.05)", border: "1px solid rgba(220,38,38,0.2)" }}>{error}</div>
+            <div className="mb-4 rounded-[6px] px-3.5 py-2.5 text-[13px] text-red-600" style={{ background: "rgba(220,38,38,0.05)", border: "1px solid rgba(220,38,38,0.2)" }}>{error}</div>
           )}
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -129,8 +130,8 @@ export default function LoginPage() {
                 className={input} style={inputStyle} onFocus={focus} onBlur={blur} />
             </div>
             <button type="submit" disabled={loading}
-              className="mt-2 h-[52px] w-full rounded-xl text-[16px] font-bold transition hover:brightness-90 disabled:opacity-50"
-              style={{ background: "var(--brand-accent)", color: "var(--brand-navy)", boxShadow: "0 12px 24px -10px rgb(var(--brand-accent-rgb) / 0.6)" }}>
+              className="mt-2 h-[52px] w-full rounded-[6px] text-[16px] font-bold transition hover:brightness-90 disabled:opacity-50"
+              style={{ background: "var(--brand-accent)", color: "var(--brand-navy)" }}>
               {loading ? "Signing in…" : "Sign in"}
             </button>
           </form>

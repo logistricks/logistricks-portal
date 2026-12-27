@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Check, Copy, RefreshCw, RotateCcw } from "lucide-react"
 import { BrandingCard } from "@/components/portal/branding-card"
+import { PageBand } from "@/components/portal/page-band"
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 interface ThemeColors {
@@ -308,7 +309,7 @@ export default function ThemeSettingsPage() {
   ]
 
   return (
-    <div className="portal-page min-h-full p-6">
+    <div className="portal-page min-h-full pb-6">
       {/* Toast */}
       {toast && (
         <div
@@ -321,11 +322,7 @@ export default function ThemeSettingsPage() {
       )}
 
       {/* Page header */}
-      <div className="page-band">
-        <h1 className="text-[28px] font-extrabold leading-tight" style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
-          Theme Settings
-        </h1>
-      </div>
+      <PageBand className="mb-6" title="Brand & Colours" />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         {/* ── Left: Controls ── */}

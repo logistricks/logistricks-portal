@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Copy, FileSpreadsheet, FileUp, Loader2, Pencil, Plus, Star, Trash2 } from "lucide-react"
 import { type QuotationTemplate } from "@/lib/portal-data"
 import { QuotationTemplateEditor } from "@/components/portal/quotation-template-editor"
+import { PageBand } from "@/components/portal/page-band"
 
 function relativeTime(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime()
@@ -110,27 +111,19 @@ export function QuotationTemplatesPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="page-band flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-[28px] font-extrabold leading-tight" style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}>Quotation Templates</h2>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => openNew(true)}
-            className="inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-all"
-            style={{ borderColor: "var(--card-border)", color: "var(--text-primary)" }}
-          >
-            <FileUp className="h-4 w-4" /> Import from Word
-          </button>
-          <button
-            onClick={() => openNew()}
-            className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-90"
-            style={{ background: "var(--brand-accent)" }}
-          >
-            <Plus className="h-4 w-4" /> New Template
-          </button>
-        </div>
-      </div>
+      <PageBand
+        title="Quotation Templates"
+        actions={
+          <>
+            <button type="button" onClick={() => openNew(true)}>
+              <FileUp className="h-4 w-4" /> Import from Word
+            </button>
+            <button type="button" onClick={() => openNew()} className="band-primary">
+              <Plus className="h-4 w-4" /> New Template
+            </button>
+          </>
+        }
+      />
 
       {!loading && !hasDefault && list.length > 0 && (
         <p className="rounded-lg px-4 py-3 text-sm" style={{ background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.25)", color: "var(--text-primary)" }}>

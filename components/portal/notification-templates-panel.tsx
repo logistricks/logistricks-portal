@@ -12,6 +12,7 @@ import {
   NOTIFICATION_EVENTS, ROLE_OPTIONS, emailDocument, eventGroups, eventVarKeys, normalizeRecipients, sampleBlocks, sampleValues,
   type NotificationEvent, type Recipients,
 } from "@/lib/notification-events"
+import { PageBand } from "@/components/portal/page-band"
 
 type SavedRow = { event_key: string; enabled: boolean; subject: string; body_html: string; recipients: Recipients; updated_at?: string; updated_by?: string }
 type LogRow = { id: number; event_key: string; to_emails: string[]; subject: string | null; status: "sent" | "failed" | "skipped"; error: string | null; created_at: string }
@@ -351,17 +352,16 @@ export function NotificationTemplatesPanel({ onOpenSmtp, groups: showGroups = DE
 
   return (
     <div className="space-y-4">
-      <div className="page-band flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>Notification templates</h2>
-          <p className="mt-0.5 text-sm" style={{ color: "var(--text-secondary)" }}>One email for each thing the portal tells your team about. Pick one on the left and edit it like a quotation template.</p>
-        </div>
-        <button type="button" onClick={onOpenSmtp} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold"
-          style={{ borderColor: smtp.configured && smtp.enabled ? "rgba(34,197,94,0.4)" : "rgba(245,158,11,0.5)", color: "var(--text-primary)", background: smtp.configured && smtp.enabled ? "rgba(34,197,94,0.08)" : "rgba(245,158,11,0.1)" }}>
-          <Server className="h-3.5 w-3.5" />
-          {smtp.configured && smtp.enabled ? "Email server connected" : smtp.configured ? "Email server switched off" : "Set up the email server to start sending"}
-        </button>
-      </div>
+      <PageBand
+        title="Notification templates"
+        extra="One email for each thing the portal tells your team about. Pick one on the left and edit it like a quotation template."
+        actions={
+          <button type="button" onClick={onOpenSmtp}>
+            <Server className="h-4 w-4" />
+            {smtp.configured && smtp.enabled ? "Email server connected" : smtp.configured ? "Email server switched off" : "Set up the email server to start sending"}
+          </button>
+        }
+      />
 
       {!migrated && <p className="rounded-md px-4 py-3 text-sm" style={{ background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.25)", color: "var(--text-primary)" }}>The database update for email notifications (migration 046) hasn&apos;t been run yet, so changes can&apos;t be saved.</p>}
 

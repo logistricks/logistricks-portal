@@ -19,6 +19,7 @@ import { QuoteRulesPanel } from "@/components/portal/quote-rules-panel"
 import { CarrierRemindersPanel } from "@/components/portal/carrier-reminders-panel"
 import { QuotationCheckSettingsPanel } from "@/components/portal/quotation-check-settings-panel"
 import { NotificationTemplatesPanel } from "@/components/portal/notification-templates-panel"
+import { PageBand } from "@/components/portal/page-band"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type ReceiverEmail  = { id: string; r_mail: string; active: boolean; label: string | null }
@@ -971,11 +972,9 @@ function SettingsInner() {
   const TITLES: Record<string, string> = { rules: "Rules", receivers: "Receivers", emails: "Emails", templates: "Templates", carriers: "Carriers", notifications: "Notification Templates", theme: "Brand & Colours" }
 
   return (
-    <div className="portal-page p-6">
+    <div className="portal-page pb-6">
       {topTab !== "templates" && topTab !== "carriers" && topTab !== "notifications" && (
-        <div className="page-band"><h1 className="text-[28px] font-extrabold leading-tight">
-          {TITLES[tab] ?? "Rules"}
-        </h1></div>
+        <PageBand className="mb-6" title={TITLES[tab] ?? "Rules"} />
       )}
 
       {error && (

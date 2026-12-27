@@ -9,6 +9,7 @@ import { type Template, type TemplateRow } from "@/lib/portal-data"
 import { templateHasRef } from "@/lib/template-render"
 import { TemplatePreview } from "@/components/portal/template-preview"
 import { QuoteDefaultDialog, modeNames, type ModeSet } from "@/components/portal/quote-default-dialog"
+import { PageBand } from "@/components/portal/page-band"
 
 type Tab = "All" | "Email" | "WhatsApp" | "Quotation" | "Carrier emails"
 const tabs: Tab[] = ["All", "Email", "WhatsApp", "Quotation", "Carrier emails"]
@@ -294,32 +295,21 @@ export function TemplatesPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="page-band flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-[28px] font-extrabold leading-tight" style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}>Message Templates</h2>
-        <div className="flex items-center gap-3">
-          <div className="flex gap-1.5">
-            {tabs.map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className="rounded-full border px-4 py-1.5 text-[13px] font-semibold transition-colors"
-                style={tab === t
-                  ? { background: "var(--text-primary)", color: "#fff", borderColor: "var(--text-primary)" }
-                  : { background: "var(--card-bg)", color: "var(--text-secondary)", borderColor: "var(--card-border)" }}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-          <button
-            onClick={() => openNew(tab === "WhatsApp" ? "WhatsApp" : "Email")}
-            className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-90"
-            style={{ background: "var(--brand-accent)" }}
-          >
-            <Plus className="h-4 w-4" /> New Template
-          </button>
-        </div>
-      </div>
+      <PageBand
+        title="Message Templates"
+        actions={
+          <>
+            <div className="range-seg">
+              {tabs.map((t) => (
+                <button key={t} type="button" onClick={() => setTab(t)} className={`range-seg-btn ${tab === t ? "is-on" : ""}`}>{t}</button>
+              ))}
+            </div>
+            <button type="button" onClick={() => openNew(tab === "WhatsApp" ? "WhatsApp" : "Email")} className="band-primary">
+              <Plus className="h-4 w-4" /> New Template
+            </button>
+          </>
+        }
+      />
 
       {defaultFor && <QuoteDefaultDialog template={defaultFor} others={list} onSave={(m, d) => saveModes(defaultFor, m, d)} onClose={() => setDefaultFor(null)} />}
 
