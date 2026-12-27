@@ -123,7 +123,7 @@ export function ForwardQuotationDialog({
         onCancel={() => setExpiredMsg(null)}
       />
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col rounded-xl shadow-2xl" style={card} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Forward quotation to sender">
+      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col lt-modal" style={card} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Forward quotation to sender">
         <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: "var(--divider)" }}>
           <div>
             <h3 className="font-semibold" style={{ color: "var(--text-primary)" }}>Forward to {senderName || senderEmail}</h3>

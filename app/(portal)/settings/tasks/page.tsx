@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Loader2, RotateCcw } from "lucide-react"
 import { PageBand } from "@/components/portal/page-band"
 import { useToast } from "@/components/ui/toast"
+import { Switch as BaseSwitch } from "@/components/ui/switch"
 
 type Limits = Record<string, number>
 type Emails = { tz: string; digest: boolean; digest_time: string; days: number[]; digest_roles: string[]; urgent: boolean; urgent_after_h: number; escalate: boolean; escalate_after_h: number; weekly: boolean; weekly_day: number; weekly_time: string }
@@ -22,12 +23,7 @@ const LIMIT_ROWS: { key: string; label: string; hint: string; unit: string }[] =
 ]
 
 function Switch({ on, onChange, disabled }: { on: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="relative inline-block h-[24px] w-[42px] shrink-0 rounded-full transition-colors disabled:opacity-50"
-      style={{ background: on ? "var(--brand-accent)" : "var(--card-border)" }}>
-      <span className="absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow transition-all" style={{ left: on ? 21 : 3 }} />
-    </button>
-  )
+  return <BaseSwitch checked={on} onChange={onChange} disabled={disabled} />
 }
 
 export default function TaskSetupPage() {

@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { ActivityPanel } from "@/components/portal/activity-panel"
 import { PageBand } from "@/components/portal/page-band"
+import { Switch } from "@/components/ui/switch"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -67,20 +68,7 @@ function RoleBadge({ role }: { role: Role }) {
 }
 
 function Toggle({ checked, onChange, disabled }: { checked: boolean; onChange: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={onChange}
-      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-40 ${
-        checked ? "bg-[var(--brand-accent,#E8821A)]" : "bg-[var(--toggle-off)]"
-      }`}
-    >
-      <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${checked ? "translate-x-[18px]" : "translate-x-[3px]"}`} />
-    </button>
-  )
+  return <Switch checked={checked} onChange={() => onChange()} disabled={disabled} />
 }
 
 // ── User Form Modal ───────────────────────────────────────────────────────────
@@ -168,7 +156,7 @@ function UserFormModal({
 
   return (
     <div className="portal-page fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-[var(--modal-bg)] shadow-2xl border border-[var(--border)] max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-lg bg-[var(--modal-bg)] border border-[var(--border)] max-h-[90vh] overflow-y-auto lt-modal">
         <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-4 sticky top-0 bg-[var(--modal-bg)]">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
             {mode === "add" ? "Add User" : "Edit User"}
@@ -357,7 +345,7 @@ function ConfirmDeactivateModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-sm rounded-xl bg-[var(--modal-bg)] shadow-2xl border border-[var(--border)] p-6 space-y-4">
+      <div className="w-full max-w-sm bg-[var(--modal-bg)] border border-[var(--border)] p-6 space-y-4 lt-modal">
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500/15">
             <UserMinus className="h-4 w-4 text-amber-400" />

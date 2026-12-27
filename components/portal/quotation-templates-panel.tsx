@@ -5,6 +5,7 @@ import { Copy, FileSpreadsheet, FileUp, Loader2, Pencil, Plus, Star, Trash2 } fr
 import { type QuotationTemplate } from "@/lib/portal-data"
 import { QuotationTemplateEditor } from "@/components/portal/quotation-template-editor"
 import { PageBand } from "@/components/portal/page-band"
+import { Switch } from "@/components/ui/switch"
 
 function relativeTime(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime()
@@ -189,13 +190,7 @@ export function QuotationTemplatesPanel() {
               <div className="flex items-center justify-between gap-2 border-t px-4 py-3" style={{ borderColor: "var(--divider)", background: "var(--table-header-bg)" }}>
                 <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>Updated {relativeTime(t.updated_at)}</span>
                 <div className="flex items-center gap-1">
-                  <button
-                    role="switch" aria-checked={t.active} aria-label={`Toggle ${t.template_name}`}
-                    onClick={() => toggleActive(t)}
-                    className={`relative h-5 w-9 overflow-hidden rounded-full transition-colors ${t.active ? "bg-[var(--brand-accent)]" : "bg-[#CBD5E1] dark:bg-[#334155]"}`}
-                  >
-                    <span className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${t.active ? "translate-x-4" : "translate-x-0"}`} />
-                  </button>
+                  <Switch size="sm" checked={t.active} onChange={() => toggleActive(t)} label={`Toggle ${t.template_name}`} />
                   <button aria-label="Edit" onClick={() => { setEditing(t); setEditorOpen(true) }}
                     className="flex h-7 w-7 items-center justify-center rounded-md" style={{ color: "var(--text-muted)" }}>
                     <Pencil className="h-3.5 w-3.5" />
@@ -217,7 +212,7 @@ export function QuotationTemplatesPanel() {
 
       {confirmDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl p-6 shadow-2xl" style={{ background: "var(--card-bg)" }}>
+          <div className="w-full max-w-sm p-6 lt-modal" style={{ background: "var(--card-bg)" }}>
             <h3 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>Delete template?</h3>
             <p className="mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
               Are you sure you want to delete <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{confirmDelete.template_name}</span>? This cannot be undone.
@@ -240,7 +235,7 @@ export function QuotationTemplatesPanel() {
 
       {inUseTemplate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl p-6 shadow-2xl" style={{ background: "var(--card-bg)" }}>
+          <div className="w-full max-w-sm p-6 lt-modal" style={{ background: "var(--card-bg)" }}>
             <h3 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>Cannot delete template</h3>
             <p className="mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
               <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{inUseTemplate.template_name}</span> has been used in quotations and cannot be deleted. You can deactivate it instead.

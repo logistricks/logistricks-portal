@@ -10,6 +10,7 @@ import { templateHasRef } from "@/lib/template-render"
 import { TemplatePreview } from "@/components/portal/template-preview"
 import { QuoteDefaultDialog, modeNames, type ModeSet } from "@/components/portal/quote-default-dialog"
 import { PageBand } from "@/components/portal/page-band"
+import { Switch } from "@/components/ui/switch"
 
 type Tab = "All" | "Email" | "WhatsApp" | "Quotation" | "Carrier emails"
 const tabs: Tab[] = ["All", "Email", "WhatsApp", "Quotation", "Carrier emails"]
@@ -423,11 +424,8 @@ export function TemplatesPanel() {
                 <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>Updated {relativeTime(t.updated_at)}</span>
                 <div className="flex items-center gap-1">
                   {/* Active toggle */}
-                  <button
-                    role="switch"
-                    aria-checked={t.active}
-                    aria-label={`Toggle ${t.template_name}`}
-                    onClick={async () => {
+                  <Switch size="sm" checked={t.active} label={`Toggle ${t.template_name}`}
+                    onChange={async () => {
                       const next = !t.active
                       setList((l) => l.map((x) => x.template_id === t.template_id ? { ...x, active: next } : x))
                       const res = await fetch("/api/templates", {
@@ -435,11 +433,7 @@ export function TemplatesPanel() {
                         body: JSON.stringify({ template_id: t.template_id, active: next }),
                       })
                       if (!res.ok) setList((l) => l.map((x) => x.template_id === t.template_id ? { ...x, active: t.active } : x))
-                    }}
-                    className={`relative h-5 w-9 overflow-hidden rounded-full transition-colors ${t.active ? "bg-[var(--brand-accent)]" : "bg-[#CBD5E1] dark:bg-[#334155]"}`}
-                  >
-                    <span className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${t.active ? "translate-x-4" : "translate-x-0"}`} />
-                  </button>
+                    }} />
 
                   {/* Edit */}
                   <button
@@ -497,7 +491,7 @@ export function TemplatesPanel() {
       {/* Confirm delete modal */}
       {confirmDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl p-6 shadow-2xl" style={{ background: "var(--card-bg)" }}>
+          <div className="w-full max-w-sm p-6 lt-modal" style={{ background: "var(--card-bg)" }}>
             <h3 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>Delete template?</h3>
             <p className="mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
               Are you sure you want to delete{" "}
@@ -529,7 +523,7 @@ export function TemplatesPanel() {
       {/* In-use template modal */}
       {inUseTemplate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl p-6 shadow-2xl" style={{ background: "var(--card-bg)" }}>
+          <div className="w-full max-w-sm p-6 lt-modal" style={{ background: "var(--card-bg)" }}>
             <h3 className="text-lg font-bold" style={{ color: "var(--text-primary)" }}>Cannot delete template</h3>
             <p className="mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
               <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{inUseTemplate.template_name}</span>{" "}

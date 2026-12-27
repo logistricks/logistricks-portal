@@ -78,7 +78,7 @@ export function PortalNav({ counts, onPinned }: { counts: NavCounts; onPinned?: 
           href={HOME_HREF}
           onClick={() => setPin(false)}
           aria-current={pathname === HOME_HREF && !pinned ? "page" : undefined}
-          className="relative flex h-[68px] shrink-0 items-center px-3 text-[15px] sm:px-[18px] sm:text-[15.5px]"
+          className="nav-item relative flex h-[68px] shrink-0 items-center px-3 text-[15px] sm:px-[18px] sm:text-[15.5px]"
           style={{ color: pathname === HOME_HREF && !pinned ? "#ffffff" : "#9fb2cc", fontWeight: pathname === HOME_HREF && !pinned ? 600 : 500 }}
         >
           Home
@@ -96,7 +96,7 @@ export function PortalNav({ counts, onPinned }: { counts: NavCounts; onPinned?: 
               onMouseEnter={() => enter(s.key)}
               onFocus={() => enter(s.key)}
               aria-current={isCurrent ? "page" : undefined}
-              className="relative flex h-[68px] shrink-0 items-center gap-[7px] px-3 text-[15px] sm:px-[18px] sm:text-[15.5px]"
+              className="nav-item relative flex h-[68px] shrink-0 items-center gap-[7px] px-3 text-[15px] sm:px-[18px] sm:text-[15.5px]"
               style={{ color: isCurrent || isShown ? "#ffffff" : "#9fb2cc", fontWeight: isCurrent ? 600 : 500 }}
             >
               {s.label}
@@ -158,7 +158,7 @@ function SubBar({
               onClick={onPick}
               role="menuitem"
               aria-current={active ? "page" : undefined}
-              className="relative flex shrink-0 items-center gap-[7px] whitespace-nowrap px-3.5 text-[14.5px] transition-colors hover:text-white sm:px-[18px]"
+              className="nav-item nav-sub relative flex shrink-0 items-center gap-[7px] whitespace-nowrap px-3.5 text-[14.5px] sm:px-[18px]"
               style={{ color: active ? "#ffffff" : "#9fb2cc", fontWeight: active ? 600 : 500 }}
             >
               {i.label}

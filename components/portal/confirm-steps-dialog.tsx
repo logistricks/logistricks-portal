@@ -59,7 +59,7 @@ export function ConfirmStepsDialog({
         role="alertdialog"
         aria-modal="true"
         aria-label={step.title}
-        className="w-full max-w-md rounded-xl shadow-2xl"
+        className="w-full max-w-md lt-modal"
         style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}
         onClick={(e) => e.stopPropagation()}
       >

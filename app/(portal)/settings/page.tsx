@@ -20,6 +20,7 @@ import { CarrierRemindersPanel } from "@/components/portal/carrier-reminders-pan
 import { QuotationCheckSettingsPanel } from "@/components/portal/quotation-check-settings-panel"
 import { NotificationTemplatesPanel } from "@/components/portal/notification-templates-panel"
 import { PageBand } from "@/components/portal/page-band"
+import { Switch } from "@/components/ui/switch"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type ReceiverEmail  = { id: string; r_mail: string; active: boolean; label: string | null }
@@ -123,56 +124,80 @@ function ColorField({ label, varName, value, onChange }: {
 
 // ── MiniPreview ───────────────────────────────────────────────────────────────
 function MiniPreview({ colors }: { colors: ThemeColors }) {
-  const navGrad      = `linear-gradient(135deg, ${colors.primaryDark} 0%, ${colors.primaryMid} 60%, ${colors.primaryLight} 100%)`
   const accent       = colors.accent
   const textContrast = contrastColor(colors.primaryDark)
+  const ribbed = {
+    backgroundColor: colors.primaryDark,
+    backgroundImage: [
+      "linear-gradient(180deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,.14) 100%)",
+      "repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 3px, rgba(0,0,0,.2) 3px 6px)",
+    ].join(", "),
+  }
 
   return (
-    <div className="overflow-hidden rounded-xl" style={{ border: "1px solid var(--card-border)", background: "#f0f2f5" }}>
-      <div className="flex items-center justify-between px-4 py-2.5" style={{ background: navGrad }}>
-        <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded text-xs font-black" style={{ background: accent + "22", color: accent }}>L</div>
-          <span className="text-xs font-black" style={{ color: textContrast }}>
-            Logis<span style={{ color: accent }}>tricks</span>
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          {["Dashboard","Requests","Carriers"].map((l) => (
-            <span key={l} className="rounded px-2 py-0.5 text-[9px]" style={{ color: textContrast + "bb" }}>{l}</span>
+    <div className="overflow-hidden" style={{ border: "1px solid var(--card-border)", background: "#eceff4", borderRadius: 6 }}>
+      {/* top bar */}
+      <div className="flex items-center justify-between px-4 py-2.5" style={{ background: colors.primaryDark }}>
+        <span className="text-xs font-black tracking-tight" style={{ color: textContrast }}>
+          Logis<span style={{ color: accent }}>tricks</span>
+        </span>
+        <div className="flex items-center gap-3">
+          {["Home", "Work", "Builder", "Admin"].map((l, i) => (
+            <span key={l} className="relative pb-0.5 text-[9px] font-medium" style={{ color: i === 1 ? textContrast : textContrast + "99" }}>
+              {l}
+              {i === 1 && <span className="absolute inset-x-0 -bottom-1.5 h-[2px]" style={{ background: accent }} />}
+            </span>
           ))}
         </div>
-        <div className="h-5 w-5 rounded-full" style={{ background: colors.primaryLight }} />
+        <div className="h-4 w-4" style={{ background: colors.primaryLight, borderRadius: 4 }} />
       </div>
+      {/* cargo band with route line */}
+      <div className="relative px-4 pb-4 pt-3" style={ribbed}>
+        <p className="text-base font-black leading-none" style={{ color: textContrast }}>Requests</p>
+        <p className="mt-1 text-[8px] font-semibold uppercase tracking-wider" style={{ color: textContrast + "99" }}>4 requests · 1 need attention</p>
+        <div className="absolute inset-x-4 bottom-1.5 flex items-center">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accent }} />
+          <span className="h-px flex-1" style={{ background: accent }} />
+          <span className="h-px flex-1" style={{ backgroundImage: `repeating-linear-gradient(90deg, ${accent} 0 4px, transparent 4px 7px)` }} />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: accent }} />
+        </div>
+      </div>
+      {/* stat tiles */}
       <div className="grid grid-cols-3 gap-2 p-3">
         {[
           { label: "Total", value: "142", color: accent },
-          { label: "Pending", value: "38", color: "#3b82f6" },
-          { label: "Quoted", value: "27", color: "#22c55e" },
+          { label: "Pending", value: "38", color: colors.primaryLight },
+          { label: "Quoted", value: "27", color: colors.primaryMid },
         ].map((t) => (
-          <div key={t.label} className="overflow-hidden rounded-lg bg-white p-2.5" style={{ border: "1px solid #e2e6ec", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
-            <div className="mb-1 h-0.5 rounded-full" style={{ background: t.color }} />
+          <div key={t.label} className="bg-white p-2.5" style={{ border: "1px solid #d8dde6", borderRadius: 4, borderTop: `3px solid ${t.color}` }}>
             <p className="text-[8px] font-semibold uppercase tracking-wide" style={{ color: "#5a6a7e" }}>{t.label}</p>
             <p className="text-sm font-black leading-tight tabular-nums" style={{ color: "#1a2535" }}>{t.value}</p>
           </div>
         ))}
       </div>
-      <div className="mx-3 mb-3 overflow-hidden rounded-lg bg-white" style={{ border: "1px solid #e2e6ec" }}>
-        <div className="px-3 py-2" style={{ background: navGrad }}>
-          <span className="text-[9px] font-semibold" style={{ color: textContrast }}>Recent Requests</span>
+      {/* list rows with alternating tones */}
+      <div className="mx-3 mb-3 overflow-hidden bg-white" style={{ border: "1px solid #d8dde6", borderRadius: 4 }}>
+        <div className="px-3 py-1.5" style={{ background: colors.primaryDark }}>
+          <span className="text-[9px] font-semibold" style={{ color: textContrast }}>Recent requests</span>
         </div>
         {[
           { ref: "LTX-2609-001", route: "Shanghai → Dubai", status: "Pending" },
           { ref: "LTX-2609-002", route: "Rotterdam → NYC",  status: "Quoted"  },
-        ].map((row) => (
-          <div key={row.ref} className="flex items-center justify-between px-3 py-1.5" style={{ borderTop: "1px solid #eaeef2" }}>
+          { ref: "LTX-2609-003", route: "Hamburg → Aqaba",  status: "Pending" },
+        ].map((row, i) => (
+          <div key={row.ref} className="flex items-center justify-between px-3 py-1.5"
+            style={{ borderTop: "1px solid #e3e7ee", background: i % 2 === 0 ? `linear-gradient(90deg, ${colors.primaryDark}14, ${colors.primaryDark}05)` : `linear-gradient(90deg, #ffffff, ${colors.primaryDark}0a)` }}>
             <span className="text-[8px] font-mono" style={{ color: "#1a2535" }}>{row.ref}</span>
             <span className="text-[8px]" style={{ color: "#5a6a7e" }}>{row.route}</span>
-            <span className="rounded-full px-1.5 py-0.5 text-[7px] font-semibold" style={{ background: accent + "18", color: accent }}>{row.status}</span>
+            <span className="px-1.5 py-0.5 text-[7px] font-semibold" style={{ background: accent + "1f", color: accent, borderRadius: 3 }}>{row.status}</span>
           </div>
         ))}
       </div>
-      <div className="flex justify-end px-3 pb-3">
-        <div className="rounded-md px-3 py-1.5 text-[9px] font-semibold text-white" style={{ background: accent }}>Send RFQ →</div>
+      <div className="flex items-center justify-between px-3 pb-3">
+        <span className="inline-flex h-4 w-7 items-center justify-end px-0.5" style={{ background: colors.primaryDark, borderRadius: 4 }}>
+          <span className="h-2.5 w-2.5 bg-white" style={{ borderRadius: 2 }} />
+        </span>
+        <div className="px-3 py-1.5 text-[9px] font-semibold text-white" style={{ background: accent, borderRadius: 4 }}>Send RFQ →</div>
       </div>
     </div>
   )
@@ -201,17 +226,7 @@ function Input({ value, onChange, onKeyDown, type = "text", placeholder, classNa
 
 // ── Toggle ─────────────────────────────────────────────────────────────────────
 function Toggle({ checked, busy, onChange, label }: { checked: boolean; busy: boolean; onChange: () => void; label?: string }) {
-  return (
-    <button
-      type="button" onClick={onChange} disabled={busy} aria-pressed={checked} aria-label={label}
-      className={`relative h-6 w-11 shrink-0 overflow-hidden rounded-full transition-colors disabled:opacity-40 ${checked ? "bg-[var(--brand-accent)]" : "bg-[#CBD5E1] dark:bg-[#334155]"}`}
-    >
-      {busy
-        ? <Loader2 className="absolute inset-0 m-auto h-3.5 w-3.5 animate-spin text-white" />
-        : <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5" : "translate-x-0"}`} />
-      }
-    </button>
-  )
+  return <Switch checked={checked} busy={busy} onChange={() => onChange()} label={label} />
 }
 
 // ── Setting card ──────────────────────────────────────────────────────────────
@@ -269,7 +284,7 @@ function CriticalFieldsPicker({ initial, onSave, onCancel }: {
   }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-2xl shadow-2xl" style={{ background: "var(--card-bg)" }}>
+      <div className="w-full max-w-md lt-modal" style={{ background: "var(--card-bg)" }}>
         <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: "1px solid var(--divider)" }}>
           <div>
             <h3 className="font-bold" style={{ color: "var(--text-primary)" }}>Critical fields by type</h3>

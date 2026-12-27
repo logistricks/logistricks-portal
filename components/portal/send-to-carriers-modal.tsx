@@ -106,7 +106,7 @@ export function SendToCarriersModal({ freightRequestId, modes, originCountry, de
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-      <div className="relative w-full max-w-md rounded-xl bg-white shadow-2xl dark:bg-[#0D1B2A]">
+      <div className="relative w-full max-w-md bg-white dark:bg-[#0D1B2A] lt-modal">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4 dark:border-[#1E3A5F]">
           <div>

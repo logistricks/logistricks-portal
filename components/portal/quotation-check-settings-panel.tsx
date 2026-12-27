@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Loader2, RotateCcw } from "lucide-react"
 import { useToast } from "@/components/ui/toast"
+import { Switch } from "@/components/ui/switch"
 
 type S = { enabled: boolean; auto: boolean; monthly_cap: number; approval: "off" | "warnings" | "always" }
 
@@ -36,10 +37,7 @@ export function QuotationCheckSettingsPanel() {
 
   const card = { borderColor: "var(--card-border)", background: "var(--card-bg)" } as const
   const toggle = (on: boolean, set: () => void, label: string) => (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={!canEdit} onClick={set}
-      className="relative h-6 w-11 shrink-0 overflow-hidden rounded-full transition-colors disabled:opacity-50" style={{ background: on ? "var(--brand-accent)" : "#CBD5E1" }}>
-      <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: on ? 22 : 2 }} />
-    </button>
+    <Switch checked={on} onChange={() => set()} label={label} disabled={!canEdit} />
   )
   return (
     <div className="mt-3 rounded-xl border p-4" style={card}>

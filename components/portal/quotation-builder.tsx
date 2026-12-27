@@ -192,7 +192,7 @@ export function SendQuotationModal({
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div
-        className="relative flex max-h-[90vh] w-full max-w-xl flex-col rounded-xl shadow-2xl"
+        className="relative flex max-h-[90vh] w-full max-w-xl flex-col lt-modal"
         style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"

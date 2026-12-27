@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Loader2, RotateCcw } from "lucide-react"
 import { useToast } from "@/components/ui/toast"
+import { Switch } from "@/components/ui/switch"
 
 type S = { enabled: boolean; after_h: number; max: number }
 
@@ -46,10 +47,7 @@ export function CarrierRemindersPanel() {
           </p>
         </div>
         {s && (
-          <button type="button" role="switch" aria-checked={s.enabled} aria-label="Remind carriers automatically" disabled={!canEdit} onClick={() => setS({ ...s, enabled: !s.enabled })}
-            className="relative h-6 w-11 shrink-0 overflow-hidden rounded-full transition-colors disabled:opacity-50" style={{ background: s.enabled ? "var(--brand-accent)" : "#CBD5E1" }}>
-            <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: s.enabled ? 22 : 2 }} />
-          </button>
+          <Switch checked={s.enabled} onChange={() => setS({ ...s, enabled: !s.enabled })} label="Remind carriers automatically" disabled={!canEdit} />
         )}
       </div>
       {loading || !s ? (

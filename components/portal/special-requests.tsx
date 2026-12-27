@@ -23,7 +23,7 @@ export function SpecialRequestsDialog({ requirements, questions = [], reference,
   }, [onClose])
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 p-4" style={{ animation: "lt-fade-in .15s ease-out" }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label="Special requests" className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl shadow-2xl" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", animation: "lt-pop-in .18s ease-out" }}>
+      <div role="dialog" aria-modal="true" aria-label="Special requests" className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden lt-modal" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", animation: "lt-pop-in .18s ease-out" }}>
         <div className="flex items-center justify-between px-5 py-3.5" style={{ borderBottom: "1px solid var(--divider)" }}>
           <h3 className="flex items-center gap-2 text-sm font-bold" style={{ color: "var(--text-primary)" }}>
             <ListChecks className="h-4 w-4" style={{ color: "var(--brand-accent)" }} /> Special requests{reference ? ` — ${reference}` : ""}

@@ -830,6 +830,60 @@ select.lt-select:focus { outline: none; border-color: var(--brand-accent); box-s
 .band-actions button.band-primary:hover:not(:disabled), .band-actions a.band-primary:hover { background: var(--brand-accent-hover, var(--brand-accent)); }
 .band-actions svg { color: inherit; }
 
+/* ── Toggle: squared track, square knob. Off = outline, on = filled (navy; the accent in dark mode). One component: components/ui/switch.tsx ── */
+.lt-switch { position: relative; display: inline-block; flex-shrink: 0; width: 48px; height: 28px; padding: 0; border-radius: 4px; border: 2px solid #8a93a3; background: transparent; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.lt-switch-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 2px; background: #8a93a3; transition: transform .16s ease, background-color .15s; }
+.lt-switch[aria-checked="true"] { background: var(--seg-on-bg); border-color: var(--seg-on-bg); }
+.lt-switch[aria-checked="true"] .lt-switch-knob { transform: translateX(20px); background: var(--seg-on-fg); }
+.lt-switch[data-size="sm"] { width: 40px; height: 24px; }
+.lt-switch[data-size="sm"] .lt-switch-knob { top: 3px; left: 3px; width: 14px; height: 14px; }
+.lt-switch[data-size="sm"][aria-checked="true"] .lt-switch-knob { transform: translateX(16px); }
+.lt-switch[data-tone="alert"][aria-checked="true"] { background: var(--alert); border-color: var(--alert); }
+.lt-switch[data-tone="warn"][aria-checked="true"] { background: #c2570c; border-color: #c2570c; }
+.lt-switch[data-tone][aria-checked="true"] .lt-switch-knob { background: #fff; }
+.lt-switch:hover:not(:disabled) { border-color: var(--text-primary); }
+.lt-switch[aria-checked="true"]:hover:not(:disabled) { filter: brightness(1.12); border-color: var(--seg-on-bg); }
+.lt-switch:disabled { opacity: .45; cursor: not-allowed; }
+.lt-switch[aria-busy="true"] { opacity: .6; cursor: progress; }
+.lt-switch:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
+
+/* ── Top menu hover: a soft tile behind the item and an orange rule that draws in from the left ── */
+.nav-item { --ix: 12px; isolation: isolate; transition: color .15s; }
+@media (min-width: 640px) { .nav-item { --ix: 18px; } }
+.nav-item.nav-sub { --ix: 14px; }
+@media (min-width: 640px) { .nav-item.nav-sub { --ix: 18px; } }
+.nav-item::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255,255,255,.08); opacity: 0; transition: opacity .15s; }
+.nav-item::after { content: ""; position: absolute; left: var(--ix); right: var(--ix); bottom: 0; height: 3px; background: var(--brand-accent); transform: scaleX(0); transform-origin: left center; transition: transform .22s cubic-bezier(.2,.8,.3,1); }
+.nav-item:hover, .nav-item:focus-visible { color: #fff !important; }
+.nav-item:hover::before, .nav-item:focus-visible::before { opacity: 1; }
+.nav-item:not([aria-current]):hover::after, .nav-item:not([aria-current]):focus-visible::after { transform: scaleX(1); }
+.nav-item[aria-current]:hover::before { opacity: .6; }
+
+/* ── Requests list view: rows alternate between two tones, each a soft left-to-right gradient ── */
+.lt-row { color: var(--text-primary); background-image: linear-gradient(90deg, var(--card-bg) 0%, color-mix(in srgb, var(--brand-navy) 3%, var(--card-bg)) 100%); transition: background-color .12s, filter .12s; }
+.lt-row:nth-child(odd) { background-image: linear-gradient(90deg, color-mix(in srgb, var(--brand-navy) 10%, var(--card-bg)) 0%, color-mix(in srgb, var(--brand-navy) 16%, var(--card-bg)) 100%); }
+.dark .lt-row { background-image: linear-gradient(90deg, var(--card-bg) 0%, color-mix(in srgb, #fff 3%, var(--card-bg)) 100%); }
+.dark .lt-row:nth-child(odd) { background-image: linear-gradient(90deg, color-mix(in srgb, #fff 6%, var(--card-bg)) 0%, color-mix(in srgb, #fff 10%, var(--card-bg)) 100%); }
+.lt-row:hover { background-image: linear-gradient(90deg, color-mix(in srgb, var(--brand-accent) 14%, var(--card-bg)) 0%, color-mix(in srgb, var(--brand-accent) 6%, var(--card-bg)) 100%); }
+
 /* ── Squared pills: filter tabs, chips and round icon buttons use the same 6px / 4px shapes; switches, avatars and dots stay round ── */
 button.rounded-full:not([role="switch"]), a.rounded-full { border-radius: 6px; }
 span.rounded-full:not([class*=" h-"]):not([class*=" w-"]):not([class^="h-"]):not([class^="w-"]):not([class*=":h-"]):not([class*=":w-"]) { border-radius: 4px; }
+
+/* ── Connected redesign: dialogs, editors and old rounded cards ── */
+.rounded-lg, .rounded-xl { border-radius: 6px; }
+.rounded-2xl { border-radius: 8px; }
+.lt-modal { border-radius: 8px !important; border: 1px solid var(--card-border); box-shadow: 0 24px 60px -12px rgba(8,16,32,.55) !important; }
+@media (max-width: 639px) { .lt-modal { border-radius: 8px 8px 0 0 !important; } }
+.lt-modal-head {
+  position: relative;
+  background-color: var(--brand-navy) !important;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,.14) 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 3px, rgba(0,0,0,.2) 3px 6px) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -3px 0 var(--brand-accent);
+}
+.lt-modal-head button[aria-label="Close"], .lt-modal-head button.lt-close { border-radius: 6px; }
+.lt-modal-head button[aria-label="Close"]:hover, .lt-modal-head button.lt-close:hover { background: rgba(255,255,255,.12); }
+/* flat modal tabs */
+.lt-tabs { border-bottom: 1px solid var(--card-border); }

@@ -36,7 +36,7 @@ export function AskCarrierModal({ quoteId, onClose }: { quoteId: string | number
   const line = { borderColor: "var(--card-border)", background: "var(--card-bg)", color: "var(--text-primary)" } as const
   return (
     <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-2xl border p-5 shadow-2xl" style={{ ...line }} onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto border p-5 lt-modal" style={{ ...line }} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[15px] font-bold">Ask the carrier to fix this quote</p>

@@ -11,6 +11,7 @@ import { findVariables, htmlDocument, renderTemplate, sampleContext } from "@/li
 import { importDocxFile } from "@/lib/quotation-docx"
 import { downloadQuotationPdf } from "@/lib/quotation-pdf"
 import { STARTER_HTML, STARTER_SUBJECT } from "@/lib/quotation-starter"
+import { Switch } from "@/components/ui/switch"
 
 const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
@@ -28,10 +29,7 @@ const inputStyle = { borderColor: "var(--card-border)", background: "var(--input
 function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
     <label className="flex items-start gap-3">
-      <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}
-        className={`relative mt-0.5 h-6 w-11 shrink-0 overflow-hidden rounded-full transition-colors ${on ? "bg-[var(--brand-accent)]" : "bg-[#CBD5E1]"}`}>
-        <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${on ? "translate-x-5" : "translate-x-0"}`} />
-      </button>
+      <span className="mt-0.5 shrink-0"><Switch checked={on} onChange={onChange} /></span>
       <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
         {label}
         {hint && <span className="block text-xs font-normal" style={{ color: "var(--text-muted)" }}>{hint}</span>}
@@ -246,8 +244,8 @@ export function QuotationTemplateEditor({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
-      <div className="flex max-h-[96vh] w-full max-w-6xl flex-col overflow-hidden rounded-t-2xl shadow-2xl sm:rounded-2xl" style={{ background: "var(--card-bg)" }}>
-        <div className="flex items-center justify-between px-5 py-3.5" style={{ background: "var(--brand-primary-dark, #0D1B2A)" }}>
+      <div className="flex max-h-[96vh] w-full max-w-6xl flex-col overflow-hidden lt-modal" style={{ background: "var(--card-bg)" }}>
+        <div className="lt-modal-head flex items-center justify-between px-5 py-3.5">
           <h3 className="font-semibold text-white">{isNew ? "New Quotation Template" : "Edit Quotation Template"}</h3>
           <button type="button" onClick={onClose} aria-label="Close" className="text-white/70 hover:text-white"><X className="h-5 w-5" /></button>
         </div>

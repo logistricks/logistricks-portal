@@ -13,6 +13,7 @@ import {
   type NotificationEvent, type Recipients,
 } from "@/lib/notification-events"
 import { PageBand } from "@/components/portal/page-band"
+import { Switch } from "@/components/ui/switch"
 
 type SavedRow = { event_key: string; enabled: boolean; subject: string; body_html: string; recipients: Recipients; updated_at?: string; updated_by?: string }
 type LogRow = { id: number; event_key: string; to_emails: string[]; subject: string | null; status: "sent" | "failed" | "skipped"; error: string | null; created_at: string }
@@ -28,10 +29,7 @@ const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/
 function Toggle({ on, onChange, label, hint, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string; disabled?: boolean }) {
   return (
     <label className="flex items-start gap-3">
-      <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)}
-        className={`relative mt-0.5 h-6 w-11 shrink-0 overflow-hidden rounded-full transition-colors disabled:opacity-50 ${on ? "bg-[var(--brand-accent)]" : "bg-[#CBD5E1]"}`}>
-        <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${on ? "translate-x-5" : "translate-x-0"}`} />
-      </button>
+      <span className="mt-0.5 shrink-0"><Switch checked={on} onChange={onChange} disabled={disabled} /></span>
       <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
         {label}
         {hint && <span className="block text-xs font-normal" style={{ color: "var(--text-muted)" }}>{hint}</span>}
@@ -407,8 +405,8 @@ export function NotificationTemplatesPanel({ onOpenSmtp, groups: showGroups = DE
             </div>
             <div className="shrink-0">
               <button type="button" role="switch" aria-checked={draft.enabled} disabled={!canEdit} onClick={() => setDraft((d) => ({ ...d, enabled: !d.enabled }))}
-                className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60">
-                <span className="h-2 w-2 rounded-full" style={{ background: draft.enabled ? "#22c55e" : "#94a3b8" }} />
+                className="inline-flex items-center gap-2 rounded-[6px] bg-white/10 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60">
+                <span className="h-2 w-2 rounded-[2px]" style={{ background: draft.enabled ? "#22c55e" : "#94a3b8" }} />
                 {draft.enabled ? "Sending" : "Turned off"}
               </button>
             </div>

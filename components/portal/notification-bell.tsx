@@ -208,7 +208,7 @@ export function NotificationBell() {
       {open && (
         <div className="absolute right-0 top-[44px] z-50 w-[22rem] overflow-hidden rounded-[8px] border border-[#DCE3EE] bg-white shadow-[0_30px_60px_-24px_rgba(15,30,54,0.55)] dark:border-[#1E3A5F] dark:bg-[#0D1B2A] sm:w-[26rem]">
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4" style={{ background: "linear-gradient(135deg, var(--brand-navy), var(--brand-navy-mid))" }}>
+          <div className="lt-modal-head flex items-center justify-between px-5 py-4">
             <span className="text-[17px] font-extrabold text-white" style={{ fontFamily: "var(--font-display), var(--font-sans), sans-serif" }}>Notifications</span>
             <div className="flex items-center gap-2">
               {unread > 0 && (

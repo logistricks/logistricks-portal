@@ -81,7 +81,7 @@ export function IntakeLogButton() {
 
       {open && (
         <div className="fixed inset-0 z-[90] flex items-start justify-end p-4" style={{ background: "rgba(15,23,42,0.35)" }} onClick={() => setOpen(false)}>
-          <div className="flex max-h-[88vh] w-full max-w-[640px] flex-col overflow-hidden rounded-xl shadow-2xl"
+          <div className="flex max-h-[88vh] w-full max-w-[640px] flex-col overflow-hidden lt-modal"
             style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-5 py-3.5" style={{ borderBottom: "1px solid var(--divider)" }}>
               <div>

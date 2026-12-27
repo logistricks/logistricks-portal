@@ -321,10 +321,10 @@ export function TemplateEditor({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4">
-      <div className="flex max-h-[96vh] w-full max-w-6xl flex-col overflow-hidden rounded-t-2xl shadow-2xl sm:rounded-2xl" style={{ background: "var(--card-bg)" }}>
+      <div className="flex max-h-[96vh] w-full max-w-6xl flex-col overflow-hidden lt-modal" style={{ background: "var(--card-bg)" }}>
 
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between px-5 py-4" style={{ background: "linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 60%, var(--brand-navy-light) 100%)" }}>
+        <div className="lt-modal-head flex shrink-0 items-center justify-between px-5 py-4">
           <div className="flex items-center gap-3">
             <h3 className="font-bold text-white">{template.row_id > 0 ? "Edit Template" : "New Template"}</h3>
             <span className="rounded-full px-2.5 py-0.5 text-xs font-medium" style={{ background: isEmail ? "rgba(59,130,246,0.25)" : "rgba(34,197,94,0.25)", color: isEmail ? "#93c5fd" : "#86efac" }}>

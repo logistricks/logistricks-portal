@@ -545,7 +545,7 @@ export default function ApprovalCyclesPage() {
 
       {setupFor && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setSetupFor(null); }}>
-          <div className="my-auto w-full max-w-md space-y-5 rounded-2xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6 shadow-2xl">
+          <div className="my-auto w-full max-w-md space-y-5 border border-[var(--card-border)] bg-[var(--card-bg)] p-6 lt-modal">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-bold text-[var(--text-primary)]">Notifications · {setupFor.name}</h3>
@@ -592,7 +592,7 @@ export default function ApprovalCyclesPage() {
       {/* Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 overflow-y-auto py-8 px-4">
-          <div className="w-full max-w-2xl bg-[var(--card-bg)] rounded-2xl shadow-2xl border border-[var(--card-border)]">
+          <div className="w-full max-w-2xl bg-[var(--card-bg)] border border-[var(--card-border)] lt-modal">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--card-border)]">
               <h2 className="text-lg font-semibold text-[var(--text-primary)]">
                 {editing ? "Edit Cycle" : "New Approval Cycle"}

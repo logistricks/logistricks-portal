@@ -179,7 +179,7 @@ function LinkDialog({
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" onClick={() => { if (!busy) onClose() }}>
       <div
         role="dialog" aria-modal="true" aria-label="Link quote to a request"
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-2xl flex-col lt-modal"
         style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -323,7 +323,7 @@ function DetailDialog({
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div
         role="dialog" aria-modal="true" aria-label="Quote details"
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-2xl flex-col lt-modal"
         style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}
         onClick={(e) => e.stopPropagation()}
       >

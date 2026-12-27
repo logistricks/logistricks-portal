@@ -6,6 +6,7 @@ import { AlarmClock, ArrowRight, BellOff, CheckCircle2, Clock, Crosshair, Hourgl
 import { PageBand } from "@/components/portal/page-band"
 import { useToast } from "@/components/ui/toast"
 import { rememberTaskReturn } from "@/components/portal/task-return"
+import { Switch } from "@/components/ui/switch"
 
 type Task = {
   key: string; requestId: string; ref: string; type: string; title: string; why: string; action: string
@@ -166,12 +167,10 @@ export default function TasksPage() {
       />
 
       <div className="flex justify-start">
-        <button type="button" role="switch" aria-checked={focus} onClick={() => setFocusPersist(!focus)} className="inline-flex items-center gap-2 text-[13px] font-semibold" style={{ color: "var(--text-secondary)" }}>
-          <span className="relative inline-block h-[20px] w-[36px] rounded-full transition-colors" style={{ background: focus ? "var(--brand-accent)" : "var(--card-border)" }}>
-            <span className="absolute top-[2px] h-[16px] w-[16px] rounded-full bg-white shadow transition-all" style={{ left: focus ? 18 : 2 }} />
-          </span>
+        <label className="inline-flex cursor-pointer items-center gap-2.5 text-[13px] font-semibold" style={{ color: "var(--text-secondary)" }}>
+          <Switch size="sm" checked={focus} onChange={() => setFocusPersist(!focus)} label="Focus mode" />
           Focus mode
-        </button>
+        </label>
       </div>
 
       {loading && !data ? (

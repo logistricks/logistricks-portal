@@ -123,3 +123,10 @@ The cool-grey, cargo-band look is now on every portal page, not only the dashboa
 - **Reading direction.** Tables, report cards and the admin setup pages read left to right, no longer centred.
 - **Login page.** Ribbed navy background with the route line, square card and fields.
 - Screens only: no data, API or migration changes.
+
+## Refinements round
+- One shared `Switch` (`components/ui/switch.tsx`, styles `.lt-switch`) replaces every toggle.
+- Top menu: `.nav-item` hover tile plus an orange underline that slides in.
+- Requests list rows alternate between two gradient tones (`.lt-row`); hover tints with the accent.
+- Dialogs and editors share `.lt-modal` (8px, flat border) and `.lt-modal-head` (ribbed navy header, orange base line).
+- Brand & Colours live preview redrawn in the new look; `rounded-lg/xl/2xl` are squared globally.

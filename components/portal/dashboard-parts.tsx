@@ -290,9 +290,8 @@ export function BigDashboard({ range, onRange, data, loading, refreshing, onRelo
   const intakeItems = data ? [{ label: "Automatic", value: data.intake.automatic }, { label: "Manual", value: data.intake.manual }].filter((x) => x.value > 0) : []
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-2 backdrop-blur-[2px] sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="flex max-h-full w-full max-w-[1280px] flex-col overflow-hidden rounded-[22px] border shadow-2xl" style={{ background: "var(--page-bg)", borderColor: "var(--card-border)" }}>
-        <div className="big-dash-head flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 sm:px-7"
-          style={{ background: "linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 60%, var(--brand-navy-light) 100%)" }}>
+      <div className="flex max-h-full w-full max-w-[1280px] flex-col overflow-hidden border lt-modal" style={{ background: "var(--page-bg)", borderColor: "var(--card-border)" }}>
+        <div className="lt-modal-head big-dash-head flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 sm:px-7">
           <div className="min-w-0">
             <h3 className="font-display text-[22px] font-extrabold leading-tight text-white">Full dashboard</h3>
             <p className="mt-0.5 text-[12px]" style={{ color: "rgba(255,255,255,.66)" }}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { AlertTriangle, CheckCircle2, Eye, EyeOff, Loader2, Lock, Send } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
 
 type Smtp = {
   configured: boolean; host: string; port: number; security: "ssl" | "starttls" | "none"; username: string; has_password: boolean
@@ -175,10 +176,7 @@ export function SmtpPanel({ canEdit }: { canEdit: boolean }) {
         <Field label="Reply-to (optional)"><input value={f.reply_to} disabled={!canEdit} onChange={(e) => set({ reply_to: e.target.value })} placeholder="Where replies should go" className={inputCls} style={inputStyle} /></Field>
 
         <label className="flex items-center gap-3 text-sm" style={{ color: "var(--text-primary)" }}>
-          <button type="button" role="switch" aria-checked={f.enabled} disabled={!canEdit} onClick={() => set({ enabled: !f.enabled })}
-            className={`relative h-6 w-11 shrink-0 overflow-hidden rounded-full transition-colors disabled:opacity-50 ${f.enabled ? "bg-[var(--brand-accent)]" : "bg-[#CBD5E1]"}`}>
-            <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${f.enabled ? "translate-x-5" : "translate-x-0"}`} />
-          </button>
+          <Switch checked={f.enabled} disabled={!canEdit} onChange={() => set({ enabled: !f.enabled })} />
           Send notification emails
         </label>
 

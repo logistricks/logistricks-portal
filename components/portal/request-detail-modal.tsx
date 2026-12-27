@@ -39,6 +39,7 @@ import {
   type Template,
   type TemplateRow,
 } from "@/lib/portal-data"
+import { Switch } from "@/components/ui/switch"
 
 function groupCarrierRows(rows: CarrierRow[]): Carrier[] {
   const map = new Map<number, Carrier>()
@@ -634,15 +635,14 @@ export function RequestDetailModal({
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[22px] shadow-2xl duration-200 animate-in fade-in zoom-in-95 sm:rounded-[22px]" style={{ background: "var(--card-bg)" }}>
+      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden lt-modal duration-200 animate-in fade-in zoom-in-95" style={{ background: "var(--card-bg)" }}>
 
         {/* ── Gradient header ──────────────────────────────────── */}
         <div
-          className="relative shrink-0 px-7 py-6"
-          style={{ background: "radial-gradient(700px 260px at 95% -40%, rgb(var(--brand-accent-rgb) / 0.30), transparent 60%), linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 60%, var(--brand-navy-light) 100%)" }}
+          className="lt-modal-head relative shrink-0 px-7 py-6"
         >
           <button type="button" onClick={onClose} aria-label="Close"
-            className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+            className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-[6px] text-white/70 transition-colors hover:bg-white/10 hover:text-white">
             <X className="h-5 w-5" />
           </button>
           <div className="grid grid-cols-1 items-center gap-x-6 gap-y-4 pt-6 lg:grid-cols-[1fr_auto_1fr] lg:pt-2">
@@ -1001,17 +1001,7 @@ export function RequestDetailModal({
                         <span className="text-sm" style={{ color: "var(--text-primary)" }}>Aircraft on Ground</span>
                       </div>
                       {canEditFlags ? (
-                        <button
-                          type="button"
-                          disabled={flagSaving}
-                          onClick={() => toggleFlag("aog")}
-                          aria-pressed={aogLocal}
-                          aria-label="Toggle AOG flag"
-                          className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50"
-                          style={{ background: aogLocal ? "#ef4444" : "var(--card-border)" }}
-                        >
-                          <span className="pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow transition-transform" style={{ transform: aogLocal ? "translateX(24px)" : "translateX(4px)" }} />
-                        </button>
+                        <Switch tone="alert" checked={aogLocal} disabled={flagSaving} onChange={() => toggleFlag("aog")} label="Toggle AOG flag" />
                       ) : (
                         <span className="text-xs font-bold" style={{ color: aogLocal ? "#ef4444" : "var(--text-muted)" }}>{aogLocal ? "YES" : "NO"}</span>
                       )}
@@ -1023,17 +1013,7 @@ export function RequestDetailModal({
                         <span className="text-sm" style={{ color: "var(--text-primary)" }}>Dangerous Goods</span>
                       </div>
                       {canEditFlags ? (
-                        <button
-                          type="button"
-                          disabled={flagSaving}
-                          onClick={() => toggleFlag("dgr")}
-                          aria-pressed={dgrLocal}
-                          aria-label="Toggle DGR flag"
-                          className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50"
-                          style={{ background: dgrLocal ? "#f97316" : "var(--card-border)" }}
-                        >
-                          <span className="pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow transition-transform" style={{ transform: dgrLocal ? "translateX(24px)" : "translateX(4px)" }} />
-                        </button>
+                        <Switch tone="warn" checked={dgrLocal} disabled={flagSaving} onChange={() => toggleFlag("dgr")} label="Toggle DGR flag" />
                       ) : (
                         <span className="text-xs font-bold" style={{ color: dgrLocal ? "#f97316" : "var(--text-muted)" }}>{dgrLocal ? "YES" : "NO"}</span>
                       )}
@@ -1163,8 +1143,8 @@ export function RequestDetailModal({
 
         {/* ── Approval confirmation dialog ──────────────────────── */}
         {showApprovalConfirm && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-t-2xl bg-black/40 sm:rounded-2xl">
-            <div className="mx-4 w-full max-w-sm rounded-xl p-6 shadow-2xl" style={{ background: "var(--card-bg)" }}>
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 sm:rounded-[8px]">
+            <div className="mx-4 w-full max-w-sm p-6 lt-modal" style={{ background: "var(--card-bg)" }}>
               <div className="mb-1 flex items-center gap-2">
                 <CheckSquare className="h-5 w-5" style={{ color: "var(--brand-accent)" }} />
                 <h3 className="font-semibold" style={{ color: "var(--text-primary)" }}>Send for Approval</h3>

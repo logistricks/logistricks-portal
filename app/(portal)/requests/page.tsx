@@ -613,7 +613,7 @@ export default function RequestsPage() {
                     const ref = r.requestRef ?? (r.id ? `LT-${r.id}` : "")
                     return (
                       <div key={r.id} role="row" onClick={() => router.push(`/requests/${r.id}`)} title="Click to open the request"
-                        className={`${LIST_COLS} min-h-[92px] cursor-pointer py-3.5 transition-colors hover:bg-[var(--hover-bg)]`}
+                        className={`${LIST_COLS} lt-row min-h-[92px] cursor-pointer py-3.5`}
                         style={{ borderBottom: "1px solid var(--divider)", ...(r.aog || r.dgr ? { boxShadow: "inset 3px 0 0 var(--alert)" } : {}) }}>
                         <span role="cell" onClick={(e) => e.stopPropagation()}>
                           <input type="checkbox" aria-label={`Select ${r.senderName}`} checked={selected.includes(r.id)} onChange={() => {}} onClick={(e) => toggle(r.id, e)} className="h-[18px] w-[18px]" style={{ accentColor: "var(--seg-on-bg)" }} />

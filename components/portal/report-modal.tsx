@@ -104,8 +104,8 @@ export function ReportModal({ report, onClose }: { report: ReportDef; onClose: (
 
   return (
     <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/55 p-3 backdrop-blur-[2px] sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="w-full max-w-[1100px] overflow-hidden rounded-[22px] border shadow-2xl" style={{ background: "var(--page-bg)", borderColor: "var(--card-border)" }}>
-        <div className="flex items-start justify-between gap-4 px-7 py-6" style={{ background: "radial-gradient(700px 260px at 95% -40%, rgb(var(--brand-accent-rgb) / 0.30), transparent 60%), linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-navy-mid) 100%)" }}>
+      <div className="w-full max-w-[1100px] overflow-hidden border lt-modal" style={{ background: "var(--page-bg)", borderColor: "var(--card-border)" }}>
+        <div className="lt-modal-head flex items-start justify-between gap-4 px-7 py-6">
           <div>
             <h3 className="font-display text-[28px] font-extrabold leading-tight text-white">{report.title}</h3>
             <p className="mt-1 max-w-[720px] text-[14px]" style={{ color: "rgba(255,255,255,0.72)" }}>{report.description}</p>

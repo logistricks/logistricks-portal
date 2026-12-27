@@ -60,6 +60,7 @@ import {
   type TemplateRow,
   templateVariables,
 } from "@/lib/portal-data"
+import { Switch } from "@/components/ui/switch"
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -825,10 +826,7 @@ export default function RequestDetailPage() {
                   ].map(({ key, label, state }, i) => (
                     <div key={key} className="flex min-h-[64px] items-center justify-between gap-4 px-5" style={{ borderTop: i ? "1px solid var(--divider)" : "none", boxShadow: state ? "inset 3px 0 0 var(--alert)" : "none" }}>
                       <span className="text-[16px]" style={{ color: state ? "var(--alert)" : "var(--text-primary)", fontWeight: state ? 700 : 500 }}>{label}</span>
-                      <button type="button" onClick={() => toggleFlag(key)} role="switch" aria-checked={state} aria-label={`${label.split(" ")[0]}, ${state ? "on" : "off"}`}
-                        className="relative h-7 w-12 shrink-0 rounded-[4px]" style={state ? { background: "var(--seg-on-bg)", border: "2px solid var(--seg-on-bg)" } : { border: "2px solid #8a93a3" }}>
-                        <span className="absolute top-[3px] h-[18px] w-[18px] rounded-[2px] transition-all" style={state ? { right: 3, background: "var(--seg-on-fg)" } : { left: 3, background: "#8a93a3" }} />
-                      </button>
+                      <Switch tone="alert" checked={state} onChange={() => toggleFlag(key)} label={`${label.split(" ")[0]}, ${state ? "on" : "off"}`} />
                     </div>
                   ))}
                 </div>

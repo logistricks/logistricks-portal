@@ -31,7 +31,7 @@ function ChecksDialog({ catalog, actions, canEdit, onApply, onClose }: { catalog
 
   return (
     <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="flex max-h-[90vh] w-full max-w-[640px] flex-col rounded-2xl border shadow-2xl" style={line} onClick={(e) => e.stopPropagation()}>
+      <div className="flex max-h-[90vh] w-full max-w-[640px] flex-col border lt-modal" style={line} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 p-5 pb-3">
           <div>
             <p className="text-[15px] font-bold">Choose the checks</p>

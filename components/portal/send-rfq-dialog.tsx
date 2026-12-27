@@ -131,7 +131,7 @@ export function SendRfqDialog({ requestId, modes, originCountry, destinationCoun
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="flex max-h-[88vh] w-full max-w-xl flex-col rounded-xl shadow-2xl" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}>
+      <div className="flex max-h-[88vh] w-full max-w-xl flex-col lt-modal" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}>
         <div className="flex items-center justify-between px-5 py-3" style={{ borderBottom: "1px solid var(--divider)" }}>
           <div>
             <h3 className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>Send to carriers</h3>
@@ -281,7 +281,7 @@ export function SendRfqDialog({ requestId, modes, originCountry, destinationCoun
       </div>
       {approval && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl p-6 text-center shadow-2xl" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}>
+          <div className="w-full max-w-sm p-6 text-center lt-modal" style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)" }}>
             <CheckCircle2 className="mx-auto h-8 w-8" style={{ color: "var(--brand-accent)" }} />
             <h3 className="mt-3 text-base font-bold" style={{ color: "var(--text-primary)" }}>{approval.already ? "Already waiting for approval" : "Sent for approval"}</h3>
             <p className="mt-2 text-xs" style={{ color: "var(--text-secondary)" }}>

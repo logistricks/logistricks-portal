@@ -7,6 +7,7 @@ import { ModeBadge } from "@/components/portal/badges"
 import { CarrierModal } from "@/components/portal/carrier-modal"
 import { type Carrier, langLabel, modesFromCarrier } from "@/lib/portal-data"
 import { PageBand } from "@/components/portal/page-band"
+import { Switch } from "@/components/ui/switch"
 
 interface CarrierRow {
   id: number
@@ -210,15 +211,7 @@ export function CarriersPanel() {
                 >
                   {initialsFor(c.carrier_name)}
                 </div>
-                <button
-                  role="switch"
-                  aria-checked={c.active}
-                  aria-label={`Toggle ${c.carrier_name}`}
-                  onClick={() => toggleActive(c)}
-                  className={`relative h-6 w-11 overflow-hidden rounded-full transition-colors ${c.active ? "bg-[var(--brand-accent)]" : "bg-[#CBD5E1]"}`}
-                >
-                  <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${c.active ? "translate-x-5" : "translate-x-0"}`} />
-                </button>
+                <Switch size="sm" checked={c.active} onChange={() => toggleActive(c)} label={`Toggle ${c.carrier_name}`} />
               </div>
 
               <p className="mb-0.5 text-[15px] font-bold" style={{ color: "var(--text-primary)" }}>{c.carrier_name}</p>
@@ -297,7 +290,7 @@ export function CarriersPanel() {
 
       {inUseCarrier && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl duration-200 animate-in fade-in zoom-in-95 dark:bg-[#111E33]">
+          <div className="w-full max-w-sm bg-white p-6 duration-200 animate-in fade-in zoom-in-95 dark:bg-[#111E33] lt-modal">
             <h3 className="text-lg font-bold text-[var(--text-primary)]">Cannot delete carrier</h3>
             <p className="mt-2 text-sm text-[#64748B]">
               <span className="font-medium text-[var(--text-primary)]">{inUseCarrier.carrier_name}</span>{" "}
@@ -323,7 +316,7 @@ export function CarriersPanel() {
 
       {confirmDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl duration-200 animate-in fade-in zoom-in-95 dark:bg-[#111E33]">
+          <div className="w-full max-w-sm bg-white p-6 duration-200 animate-in fade-in zoom-in-95 dark:bg-[#111E33] lt-modal">
             <h3 className="text-lg font-bold text-[var(--text-primary)]">Delete carrier?</h3>
             <p className="mt-2 text-sm text-[#64748B]">
               Are you sure you want to delete{" "}
