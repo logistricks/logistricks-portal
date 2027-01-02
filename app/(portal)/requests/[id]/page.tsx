@@ -493,28 +493,28 @@ export default function RequestDetailPage() {
       {/* ── Request band: route readout | reference and sender | facts ledger ── */}
       <section className="band-full band-cargo" style={BAND_BG}>
         <span aria-hidden className="band-stencil">{request.requestRef ?? (request.id ? `LT-${request.id}` : "")}</span>
-        <div className="grid grid-cols-1 items-center gap-x-11 gap-y-7 py-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.05fr)] lg:py-[38px]">
+        <div className="grid grid-cols-1 items-center gap-x-8 gap-y-4 py-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.05fr)] lg:py-[14px]">
           {/* route readout */}
-          <div className="flex items-start gap-5">
+          <div className="flex items-start gap-3.5">
             <Link href="/requests" aria-label="Back to requests" title="Back to requests"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] text-[#eef3fa] transition-colors hover:bg-white/10" style={{ border: "1px solid #3a5073" }}>
-              <ArrowLeft className="h-[19px] w-[19px]" />
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[#eef3fa] transition-colors hover:bg-white/10" style={{ border: "1px solid #3a5073" }}>
+              <ArrowLeft className="h-[16px] w-[16px]" />
             </Link>
-            <div className="flex gap-4 self-stretch">
+            <div className="flex gap-3 self-stretch">
               <div className="flex flex-col items-center py-1.5" aria-hidden>
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: "var(--brand-accent)" }} />
-                <span className="min-h-[24px] flex-1" style={{ borderLeft: "2px solid var(--brand-accent)" }} />
-                <span className="min-h-[24px] flex-1" style={{ borderLeft: "2px dashed var(--brand-accent)" }} />
+                <span className="min-h-[10px] flex-1" style={{ borderLeft: "2px solid var(--brand-accent)" }} />
+                <span className="min-h-[10px] flex-1" style={{ borderLeft: "2px dashed var(--brand-accent)" }} />
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: "var(--brand-accent)" }} />
               </div>
-              <div className="flex min-w-0 flex-col gap-5">
+              <div className="flex min-w-0 flex-col gap-2">
                 <div>
-                  <div className="lt-caps text-[13px]" style={{ color: "#9fb2cc" }}>{seaOnly ? "Origin · POL" : "Origin"}</div>
-                  <div className="font-display mt-1.5 flex items-center gap-2.5 text-[22px] font-bold leading-[1.1] text-white"><CountryTag dark flag={request.originFlag} /><span className="min-w-0 break-words">{fieldValues.originCity ?? request.originCity}</span></div>
+                  <div className="lt-caps text-[11px]" style={{ color: "#9fb2cc" }}>{seaOnly ? "Origin · POL" : "Origin"}</div>
+                  <div className="font-display mt-0.5 flex items-center gap-2 text-[18px] font-bold leading-[1.1] text-white"><CountryTag dark flag={request.originFlag} /><span className="min-w-0 break-words">{fieldValues.originCity ?? request.originCity}</span></div>
                 </div>
                 <div>
-                  <div className="lt-caps text-[13px]" style={{ color: "#9fb2cc" }}>{(request.legs ?? []).some((l) => (l as Record<string, unknown>).alt === true) ? (seaOnly ? "Destinations · POD" : "Destinations") : seaOnly ? "Destination · POD" : "Destination"}</div>
-                  <div className="font-display mt-1.5 flex items-center gap-2.5 text-[22px] font-bold leading-[1.1] text-white"><CountryTag dark flag={request.destinationFlag} /><span className="min-w-0 break-words">{fieldValues.destinationCity ?? request.destinationCity}</span></div>
+                  <div className="lt-caps text-[11px]" style={{ color: "#9fb2cc" }}>{(request.legs ?? []).some((l) => (l as Record<string, unknown>).alt === true) ? (seaOnly ? "Destinations · POD" : "Destinations") : seaOnly ? "Destination · POD" : "Destination"}</div>
+                  <div className="font-display mt-0.5 flex items-center gap-2 text-[18px] font-bold leading-[1.1] text-white"><CountryTag dark flag={request.destinationFlag} /><span className="min-w-0 break-words">{fieldValues.destinationCity ?? request.destinationCity}</span></div>
                   {(request.legs ?? []).filter((l) => (l as Record<string, unknown>).alt === true && l.destination_city).map((l, i) => (
                     <div key={i} className="font-display mt-1.5 text-[22px] font-bold leading-[1.1] text-white"><span className="lt-caps mr-2 text-[13px]" style={{ color: "#9fb2cc" }}>or</span>{String(l.destination_city)}</div>
                   ))}
@@ -530,14 +530,14 @@ export default function RequestDetailPage() {
 
           {/* reference above the sender */}
           <div className="min-w-0">
-            <div className="lt-caps text-[15px]" style={{ color: "#9fb2cc", letterSpacing: ".08em" }}>{request.requestRef ?? (request.id ? `LT-${request.id}` : "")}</div>
+            <div className="lt-caps text-[12.5px]" style={{ color: "#9fb2cc", letterSpacing: ".08em" }}>{request.requestRef ?? (request.id ? `LT-${request.id}` : "")}</div>
             {(() => {
               const contacts = [request.senderEmail, request.senderPhone].filter((c): c is string => !!c)
               const same = contacts.includes(request.senderName)
               return (
                 <>
                   <div className="mt-1.5 flex items-center gap-2.5">
-                    <h1 className="m-0 min-w-0 truncate text-[30px] font-extrabold leading-[1.05] tracking-[-0.01em] text-white sm:text-[34px]" title={request.senderName}>{request.senderName}</h1>
+                    <h1 className="m-0 min-w-0 truncate text-[24px] font-extrabold leading-[1.05] tracking-[-0.01em] text-white sm:text-[26px]" title={request.senderName}>{request.senderName}</h1>
                     {same && <CopyInline value={request.senderName} plain />}
                   </div>
                   {contacts.filter((c) => c !== request.senderName).length > 0 && (
@@ -548,7 +548,7 @@ export default function RequestDetailPage() {
                 </>
               )
             })()}
-            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {aog && <AogBadge />}
               {dgr && <DgrBadge />}
               <StatusBadge status={request.status} quoteCount={request.activeQuoteCount} />
@@ -566,9 +566,9 @@ export default function RequestDetailPage() {
               ["Intake", request.intakeSource === "manual" ? "Manual" : "Automatic"],
               ["File", request.intakeFilename || "—"],
             ] as [string, string][]).map(([k, v], i) => (
-              <div key={k} className="min-w-0 px-3.5 py-3" style={{ borderRight: i % 3 !== 2 ? "1px solid #2c4166" : "none", borderBottom: i < 3 ? "1px solid #2c4166" : "none" }}>
-                <dt className="lt-caps text-[12.5px]" style={{ color: "#9fb2cc" }}>{k}</dt>
-                <dd className="m-0 mt-1.5 truncate text-[16px] font-semibold text-white" title={v}>{v}</dd>
+              <div key={k} className="min-w-0 px-3 py-1.5" style={{ borderRight: i % 3 !== 2 ? "1px solid #2c4166" : "none", borderBottom: i < 3 ? "1px solid #2c4166" : "none" }}>
+                <dt className="lt-caps text-[10.5px]" style={{ color: "#9fb2cc" }}>{k}</dt>
+                <dd className="m-0 mt-0.5 truncate text-[14px] font-semibold text-white" title={v}>{v}</dd>
               </div>
             ))}
           </dl>
@@ -578,7 +578,7 @@ export default function RequestDetailPage() {
       {/* Outcome & Booking: a lighter strip under the band, opens downwards */}
       <div className="band-full" style={{ background: "var(--brand-navy-mid)", borderTop: "1px solid #213656", marginTop: 0 }}>
         <button type="button" onClick={() => setOutcomeOpen((o) => !o)} aria-expanded={outcomeOpen}
-          className="flex h-[50px] items-center gap-2.5 text-[15px] font-semibold text-[#eef3fa]">
+          className="flex h-[38px] items-center gap-2 text-[14px] font-semibold text-[#eef3fa]">
           <Trophy className="h-[18px] w-[18px]" /> Outcome &amp; Booking
           <ChevronDown className="h-[17px] w-[17px] transition-transform duration-300" style={{ transform: outcomeOpen ? "rotate(180deg)" : "none" }} />
         </button>
@@ -592,10 +592,10 @@ export default function RequestDetailPage() {
       </div>
 
       {/* tabs: underlined, under the band */}
-      <div role="tablist" aria-label="Request sections" className="mt-7 flex w-full gap-1.5" style={{ borderBottom: "1px solid var(--card-border)" }}>
+      <div role="tablist" aria-label="Request sections" className="mt-3 flex w-full gap-1.5" style={{ borderBottom: "1px solid var(--card-border)" }}>
         {(["details", "quotes"] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={activeTab === t} onClick={() => setActiveTab(t)}
-            className="relative h-[50px] px-[22px] text-[16px]"
+            className="relative h-[42px] px-[20px] text-[15px]"
             style={{ color: activeTab === t ? "var(--text-primary)" : "var(--text-secondary)", fontWeight: activeTab === t ? 600 : 500 }}>
             {t === "details" ? "Shipment Details" : "Carrier Quotes"}
             {activeTab === t && <span aria-hidden className="absolute -bottom-px left-[22px] right-[22px] h-[3px]" style={{ background: "var(--text-primary)" }} />}
@@ -885,19 +885,19 @@ export default function RequestDetailPage() {
       </div>
 
       {/* ── Docked actions: stay at the bottom of the screen while the page scrolls ── */}
-      <div className="band-full sticky bottom-0 z-30 shrink-0" style={{ background: "var(--card-bg)", borderTop: "2px solid var(--text-primary)", marginTop: 0 }}>
-        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="flex min-w-0 items-center gap-3.5 text-[15px]" style={{ color: "var(--text-secondary)" }}>
-            <span className="font-display text-[17px] font-extrabold" style={{ color: "var(--text-primary)" }}>{request.requestRef ?? (request.id ? `LT-${request.id}` : "")}</span>
+      <div className="band-full sticky bottom-0 z-30 shrink-0" style={{ background: "var(--card-bg)", borderTop: "1px solid var(--card-border)", marginTop: 0 }}>
+        <div className="flex flex-wrap items-center justify-between gap-3 py-1.5">
+          <div className="hidden min-w-0 items-center gap-3 text-[13.5px] sm:flex" style={{ color: "var(--text-secondary)" }}>
+            <span className="font-display text-[15px] font-extrabold" style={{ color: "var(--text-primary)" }}>{request.requestRef ?? (request.id ? `LT-${request.id}` : "")}</span>
             <span className="truncate">{fieldValues.originCity ?? request.originCity} to {fieldValues.destinationCity ?? request.destinationCity}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-2.5 [&>button]:min-w-0 [&>button]:flex-1 sm:[&>button]:flex-none">
             {activeTab === "quotes" ? (
               <button
                 onClick={() => setFwdOpen(true)}
                 disabled={activeQuotes.length === 0 || request.status === "Closed" || fwdHeld}
                 title={activeQuotes.length === 0 ? "Needs at least one active quote" : fwdHeld ? "The quotation needs approval first. Send it for approval from the quotation above." : "Send a quotation to the original sender"}
-                className="inline-flex h-[42px] items-center gap-2 rounded-[6px] px-5 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-[36px] items-center gap-2 rounded-[6px] px-4 text-[14px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45"
                 style={{ background: "var(--brand-accent)", color: "var(--brand-navy)" }}>
                 <Send className="h-[18px] w-[18px]" /> Forward to {request.senderName}
               </button>
@@ -914,7 +914,7 @@ export default function RequestDetailPage() {
                       setActiveTab("details")
                     }
                   }}
-                  className="inline-flex h-[42px] items-center gap-2 rounded-[6px] px-[18px] text-[15px] font-semibold transition-colors hover:bg-[var(--hover-bg)]"
+                  className="inline-flex h-[36px] items-center gap-2 rounded-[6px] px-4 text-[14px] font-semibold transition-colors hover:bg-[var(--hover-bg)]"
                   style={{ border: "1px solid var(--text-primary)", color: "var(--text-primary)" }}>
                   <Reply className="h-[18px] w-[18px]" />
                   <span className="max-w-[46vw] truncate sm:max-w-none">Reply to {request.senderName}</span>
@@ -923,7 +923,7 @@ export default function RequestDetailPage() {
                   )}
                 </button>
                 <button onClick={() => setRfqOpen(true)}
-                  className="inline-flex h-[42px] items-center gap-2 rounded-[6px] px-5 text-[15px] font-semibold transition-colors hover:brightness-95"
+                  className="inline-flex h-[36px] items-center gap-2 rounded-[6px] px-5 text-[15px] font-semibold transition-colors hover:brightness-95"
                   style={{ background: "var(--brand-accent)", color: "var(--brand-navy)" }}>
                   <Mail className="h-[18px] w-[18px]" /> Send to Carrier
                 </button>
