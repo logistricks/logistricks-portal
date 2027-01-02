@@ -317,7 +317,7 @@ export function EmailDropZone({ kind, freightRequestId, options, onDone, onReply
       )}
       {dragging && (
         <div className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center" style={{ background: "rgba(15,23,42,0.55)" }}>
-          <div className="rounded-2xl border-2 border-dashed px-10 py-8 text-center text-white" style={{ borderColor: "var(--brand-accent)", background: "rgba(15,23,42,0.85)" }}>
+          <div className="rounded-[8px] border-2 border-dashed px-10 py-8 text-center text-white" style={{ borderColor: "var(--brand-accent)", background: "rgba(15,23,42,0.85)" }}>
             <MailPlus className="mx-auto mb-2 h-8 w-8" />
             <p className="text-base font-semibold">Drop the email anywhere to add it</p>
           </div>

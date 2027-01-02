@@ -1,5 +1,6 @@
 "use client"
 
+import { usePortalTheme } from "@/components/portal/portal-theme-provider"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -28,6 +29,7 @@ const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getM
  * Everything honours the Admin → Task Setup settings and each person's quiet hours.
  */
 export function TaskReminders() {
+  const { theme } = usePortalTheme()
   const { toast } = useToast()
   const router = useRouter()
   const pathname = usePathname() ?? ""
@@ -113,35 +115,40 @@ export function TaskReminders() {
 
   if (!day) return null
   const c = day.counts
+  const chip = "rounded-[6px] px-3 py-1.5 text-[13px] font-semibold"
+  const chipStyle = { background: "var(--hover-bg)", border: "1px solid var(--card-border)", color: "var(--text-primary)" }
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4" style={{ background: "rgba(8,15,30,0.55)", backdropFilter: "blur(3px)" }}
+    <div className={`fixed inset-0 z-[120] flex items-center justify-center p-4 ${theme}`} style={{ background: "rgba(8,15,30,0.6)" }}
       onMouseDown={(e) => { if (e.target === e.currentTarget) setDay(null) }}>
-      <div className="relative w-full max-w-[480px] rounded-[22px] px-7 py-8 text-center text-white"
-        style={{ background: "radial-gradient(520px 200px at 100% 0%, rgb(var(--brand-accent-rgb) / 0.30), transparent 65%), linear-gradient(135deg, #0F1E36 0%, #1A2D4A 100%)", border: "1px solid rgba(255,255,255,.18)", boxShadow: "0 30px 60px -20px rgba(0,0,0,.6)" }}>
-        <button type="button" aria-label="Close" onClick={() => setDay(null)} className="absolute right-4 top-4 text-white/50 hover:text-white"><X className="h-4 w-4" /></button>
-        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: "#E8821A" }}>Here&apos;s your day</p>
-        <h2 className="mt-2 text-[28px] font-extrabold leading-tight">
-          {c.overdue > 0 ? `${c.overdue} thing${c.overdue > 1 ? "s" : ""} waiting on you` : `${c.actionable} task${c.actionable > 1 ? "s" : ""} for today`}
-        </h2>
-        <div className="mt-4 flex flex-wrap justify-center gap-2 text-[13px] font-semibold">
-          <span className="rounded-full px-3.5 py-1.5" style={{ background: c.overdue ? "rgba(239,68,68,0.28)" : "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.16)" }}>{c.overdue} overdue</span>
-          <span className="rounded-full px-3.5 py-1.5" style={{ background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.16)" }}>{c.dueToday} due today</span>
-          <span className="rounded-full px-3.5 py-1.5" style={{ background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.16)" }}>{c.waiting} waiting on others</span>
+      <div className="lt-modal relative w-full max-w-[480px] overflow-hidden" style={{ background: "var(--card-bg)", color: "var(--text-primary)" }}>
+        <div className="lt-modal-head px-6 pb-5 pt-5 text-white">
+          <button type="button" aria-label="Close" onClick={() => setDay(null)} className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center text-white/70 hover:text-white"><X className="h-4 w-4" /></button>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--brand-accent-light, #ffa04a)" }}>Here&apos;s your day</p>
+          <h2 className="mt-1.5 pr-8 text-[26px] font-extrabold leading-tight">
+            {c.overdue > 0 ? `${c.overdue} thing${c.overdue > 1 ? "s" : ""} waiting on you` : `${c.actionable} task${c.actionable > 1 ? "s" : ""} for today`}
+          </h2>
         </div>
-        {day.top.length > 0 && (
-          <div className="mt-5 space-y-1.5 text-left">
-            <p className="text-center text-[11.5px] font-bold uppercase tracking-wide text-white/60">Start with</p>
-            {day.top.map((t) => (
-              <div key={t.key} className="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5" style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)" }}>
-                <span className="min-w-0 truncate text-[13.5px] font-semibold">{t.title}</span>
-                <span className="shrink-0 font-mono text-[12px] text-white/70">{t.ref}</span>
-              </div>
-            ))}
+        <div className="px-6 pb-6 pt-5">
+          <div className="flex flex-wrap gap-2">
+            <span className={chip} style={c.overdue ? { background: "var(--alert)", color: "#fff", border: "1px solid var(--alert)" } : chipStyle}>{c.overdue} overdue</span>
+            <span className={chip} style={chipStyle}>{c.dueToday} due today</span>
+            <span className={chip} style={chipStyle}>{c.waiting} waiting on others</span>
           </div>
-        )}
-        <div className="mt-6 flex justify-center gap-2.5">
-          <Link href="/tasks" onClick={() => setDay(null)} className="rounded-xl px-7 py-3 text-[15px] font-extrabold" style={{ background: "#E8821A", color: "#0F1E36" }}>Open my tasks</Link>
-          <button type="button" onClick={() => setDay(null)} className="rounded-xl px-5 py-3 text-[14px] font-semibold text-white/80">Later</button>
+          {day.top.length > 0 && (
+            <div className="mt-5 space-y-1.5">
+              <p className="text-[11.5px] font-bold uppercase tracking-wide" style={{ color: "var(--text-secondary)" }}>Start with</p>
+              {day.top.map((t) => (
+                <div key={t.key} className="flex items-center justify-between gap-3 rounded-[6px] px-3.5 py-2.5" style={{ background: "var(--hover-bg)", border: "1px solid var(--card-border)", borderLeft: "3px solid var(--brand-accent)" }}>
+                  <span className="min-w-0 truncate text-[13.5px] font-semibold">{t.title}</span>
+                  <span className="shrink-0 font-mono text-[12px]" style={{ color: "var(--text-secondary)" }}>{t.ref}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="mt-6 flex items-center gap-2.5">
+            <Link href="/tasks" onClick={() => setDay(null)} className="rounded-[6px] px-6 py-2.5 text-[15px] font-bold text-white" style={{ background: "var(--brand-accent)" }}>Open my tasks</Link>
+            <button type="button" onClick={() => setDay(null)} className="rounded-[6px] px-5 py-2.5 text-[14px] font-semibold" style={{ color: "var(--text-secondary)", border: "1px solid var(--card-border)" }}>Later</button>
+          </div>
         </div>
       </div>
     </div>

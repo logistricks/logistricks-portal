@@ -688,7 +688,7 @@ function SettingsInner() {
         </div>
         {addMailOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeAddMail}>
-            <div className="w-full max-w-sm rounded-xl border p-5 shadow-xl" onClick={(e) => e.stopPropagation()}
+            <div className="lt-modal w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}
               style={{ background: "var(--card-bg)", borderColor: "var(--card-border)" }}>
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-base font-bold" style={{ color: "var(--text-primary)" }}>Add receiver email</h3>

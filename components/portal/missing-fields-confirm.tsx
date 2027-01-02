@@ -42,10 +42,10 @@ export function MissingFieldsConfirm({ info, action, onContinue, onCancel, onRep
   const ReplyIcon = info.source === "WhatsApp" ? MessageCircle : Mail
   const btn = "inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-bold transition-colors"
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4" style={{ background: "rgba(8,15,30,0.55)", backdropFilter: "blur(3px)" }}
+    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4" style={{ background: "rgba(8,15,30,0.55)" }}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel() }}>
-      <div role="alertdialog" aria-modal="true" aria-label="Mandatory fields are missing" className="ds-card w-full max-w-[460px] space-y-4 p-6 text-center">
-        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full" style={{ background: "rgb(245 158 11 / 0.14)" }}>
+      <div role="alertdialog" aria-modal="true" aria-label="Mandatory fields are missing" className="ds-card lt-modal w-full max-w-[460px] space-y-4 p-6 text-center">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[6px]" style={{ background: "rgb(245 158 11 / 0.14)" }}>
           <AlertTriangle className="h-5 w-5" style={{ color: "#d97706" }} />
         </div>
         <div>

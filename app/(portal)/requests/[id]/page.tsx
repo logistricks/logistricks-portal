@@ -764,9 +764,9 @@ export default function RequestDetailPage() {
 
               {/* Reply pop-up */}
               {sendMethod && (
-                <div className="fixed inset-0 z-[80] flex items-center justify-center p-4" style={{ background: "rgba(8,15,30,0.55)", backdropFilter: "blur(3px)" }}
+                <div className="fixed inset-0 z-[80] flex items-center justify-center p-4" style={{ background: "rgba(8,15,30,0.55)" }}
                   onMouseDown={(e) => { if (e.target === e.currentTarget) { setSendMethod(null); setMessageBody("") } }}>
-                <div className="ds-card w-full max-w-[640px] space-y-3 p-6" style={{ maxHeight: "90vh", overflowY: "auto" }}>
+                <div className="ds-card lt-modal w-full max-w-[640px] space-y-3 p-6" style={{ maxHeight: "90vh", overflowY: "auto" }}>
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
                       {`Reply to ${request.senderName}`}
